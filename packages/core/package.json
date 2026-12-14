@@ -1,0 +1,17 @@
+{
+  "name": "@meioameio/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Regras financeiras: dinheiro em centavos, divisão, saldo e parcelas. TypeScript puro, sem dependência de tela ou banco.",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

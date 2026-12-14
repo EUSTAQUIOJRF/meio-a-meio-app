@@ -1,0 +1,9 @@
+{
+  "name": "meio-a-meio-app",
+  "private": true,
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "test": "npm test --workspace @meioameio/core",
+    "typecheck": "npm run typecheck --workspace @meioameio/core"
+  }
+}
