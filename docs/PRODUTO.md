@@ -19,7 +19,7 @@
 - ✅ **Preço:** **R$ 6,90 por mês** e **R$ 69,90 por ano**.
 - ✅ **Acesso:** e-mail com **código** enviado ao e-mail (sem senha).
 - ✅ **Armazenamento:** começar só com opções **sem custo inicial**.
-- ✅ **Nome proposto: DIVIDE** (funciona em português e inglês). O app atual do casal continua "Meio a Meio". Logo com o símbolo de porcentagem e um 5 de cada lado (5%5, lê-se 50/50): seção 9.
+- ⏸️ **Nome e marca: em pausa** (14/12/2026). "DIVIDE" tem muitos apps com nome igual ou parecido (ex.: "DivideJá") e foi descartado por ora. O nome de trabalho segue sendo "Meio a Meio". Logos em `design/` são só rascunho.
 
 ## 1. Visão
 
