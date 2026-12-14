@@ -1,0 +1,1048 @@
+{
+  "_leia-me": "Gerado por tools/generate_golden_vectors.py a partir do app atual. Convenção: saldo > 0 significa que B deve a A. Datas 2099 são sempre futuras (não contam no saldo); datas 2020 são sempre passadas. \"expected_balance_by_hand\" é a conta feita à mão; null = caso apenas observado.",
+  "source": {
+    "repo": "EUSTAQUIOJRF/meio-a-meio",
+    "commit": "9fef3a5cef5071646607f318fe4a9101a7ca47d1"
+  },
+  "scenarios": [
+    {
+      "name": "sem_lancamentos",
+      "base_currency": "BRL",
+      "items": [],
+      "expected_balance_by_hand": 0,
+      "legacy": {
+        "balance": 0,
+        "items": []
+      }
+    },
+    {
+      "name": "igual_a_pagou",
+      "base_currency": "BRL",
+      "items": [
+        {
+          "id": "e1",
+          "type": "expense",
+          "desc": "e1",
+          "amount": 200,
+          "currency": "BRL",
+          "rate": 1,
+          "date": "2020-01-15",
+          "paidBy": "a",
+          "split": {
+            "mode": "equal"
+          },
+          "deleted": false,
+          "category": "x",
+          "notes": "",
+          "createdAt": 1,
+          "updatedAt": 1
+        }
+      ],
+      "expected_balance_by_hand": 100,
+      "legacy": {
+        "balance": 100,
+        "items": [
+          {
+            "id": "e1",
+            "counted": true,
+            "shares": {
+              "a": 100,
+              "b": 100
+            },
+            "effect": 100,
+            "amount_in_base": 200
+          }
+        ]
+      }
+    },
+    {
+      "name": "igual_b_pagou",
+      "base_currency": "BRL",
+      "items": [
+        {
+          "id": "e1",
+          "type": "expense",
+          "desc": "e1",
+          "amount": 200,
+          "currency": "BRL",
+          "rate": 1,
+          "date": "2020-01-15",
+          "paidBy": "b",
+          "split": {
+            "mode": "equal"
+          },
+          "deleted": false,
+          "category": "x",
+          "notes": "",
+          "createdAt": 1,
+          "updatedAt": 1
+        }
+      ],
+      "expected_balance_by_hand": -100,
+      "legacy": {
+        "balance": -100,
+        "items": [
+          {
+            "id": "e1",
+            "counted": true,
+            "shares": {
+              "a": 100,
+              "b": 100
+            },
+            "effect": -100,
+            "amount_in_base": 200
+          }
+        ]
+      }
+    },
+    {
+      "name": "percentual_70_30_b_pagou",
+      "base_currency": "BRL",
+      "items": [
+        {
+          "id": "e1",
+          "type": "expense",
+          "desc": "e1",
+          "amount": 100,
+          "currency": "BRL",
+          "rate": 1,
+          "date": "2020-01-15",
+          "paidBy": "b",
+          "split": {
+            "mode": "percent",
+            "a": 70,
+            "b": 30
+          },
+          "deleted": false,
+          "category": "x",
+          "notes": "",
+          "createdAt": 1,
+          "updatedAt": 1
+        }
+      ],
+      "expected_balance_by_hand": -70,
+      "legacy": {
+        "balance": -70,
+        "items": [
+          {
+            "id": "e1",
+            "counted": true,
+            "shares": {
+              "a": 70,
+              "b": 30
+            },
+            "effect": -70,
+            "amount_in_base": 100
+          }
+        ]
+      }
+    },
+    {
+      "name": "percentual_70_30_a_pagou",
+      "base_currency": "BRL",
+      "items": [
+        {
+          "id": "e1",
+          "type": "expense",
+          "desc": "e1",
+          "amount": 100,
+          "currency": "BRL",
+          "rate": 1,
+          "date": "2020-01-15",
+          "paidBy": "a",
+          "split": {
+            "mode": "percent",
+            "a": 70,
+            "b": 30
+          },
+          "deleted": false,
+          "category": "x",
+          "notes": "",
+          "createdAt": 1,
+          "updatedAt": 1
+        }
+      ],
+      "expected_balance_by_hand": 30,
+      "legacy": {
+        "balance": 30,
+        "items": [
+          {
+            "id": "e1",
+            "counted": true,
+            "shares": {
+              "a": 70,
+              "b": 30
+            },
+            "effect": 30,
+            "amount_in_base": 100
+          }
+        ]
+      }
+    },
+    {
+      "name": "valores_exatos_a_pagou",
+      "base_currency": "BRL",
+      "items": [
+        {
+          "id": "e1",
+          "type": "expense",
+          "desc": "e1",
+          "amount": 100,
+          "currency": "BRL",
+          "rate": 1,
+          "date": "2020-01-15",
+          "paidBy": "a",
+          "split": {
+            "mode": "exact",
+            "a": 30,
+            "b": 70
+          },
+          "deleted": false,
+          "category": "x",
+          "notes": "",
+          "createdAt": 1,
+          "updatedAt": 1
+        }
+      ],
+      "expected_balance_by_hand": 70,
+      "legacy": {
+        "balance": 70,
+        "items": [
+          {
+            "id": "e1",
+            "counted": true,
+            "shares": {
+              "a": 30,
+              "b": 70
+            },
+            "effect": 70,
+            "amount_in_base": 100
+          }
+        ]
+      }
+    },
+    {
+      "name": "integral_a_pagou",
+      "base_currency": "BRL",
+      "items": [
+        {
+          "id": "e1",
+          "type": "expense",
+          "desc": "e1",
+          "amount": 80,
+          "currency": "BRL",
+          "rate": 1,
+          "date": "2020-01-15",
+          "paidBy": "a",
+          "split": {
+            "mode": "full"
+          },
+          "deleted": false,
+          "category": "x",
+          "notes": "",
+          "createdAt": 1,
+          "updatedAt": 1
+        }
+      ],
+      "expected_balance_by_hand": 80,
+      "legacy": {
+        "balance": 80,
+        "items": [
+          {
+            "id": "e1",
+            "counted": true,
+            "shares": {
+              "a": 0,
+              "b": 80
+            },
+            "effect": 80,
+            "amount_in_base": 80
+          }
+        ]
+      }
+    },
+    {
+      "name": "integral_b_pagou",
+      "base_currency": "BRL",
+      "items": [
+        {
+          "id": "e1",
+          "type": "expense",
+          "desc": "e1",
+          "amount": 80,
+          "currency": "BRL",
+          "rate": 1,
+          "date": "2020-01-15",
+          "paidBy": "b",
+          "split": {
+            "mode": "full"
+          },
+          "deleted": false,
+          "category": "x",
+          "notes": "",
+          "createdAt": 1,
+          "updatedAt": 1
+        }
+      ],
+      "expected_balance_by_hand": -80,
+      "legacy": {
+        "balance": -80,
+        "items": [
+          {
+            "id": "e1",
+            "counted": true,
+            "shares": {
+              "a": 80,
+              "b": 0
+            },
+            "effect": -80,
+            "amount_in_base": 80
+          }
+        ]
+      }
+    },
+    {
+      "name": "moeda_estrangeira_a_pagou",
+      "base_currency": "BRL",
+      "items": [
+        {
+          "id": "e1",
+          "type": "expense",
+          "desc": "e1",
+          "amount": 50,
+          "currency": "USD",
+          "rate": 5,
+          "date": "2020-01-15",
+          "paidBy": "a",
+          "split": {
+            "mode": "equal"
+          },
+          "deleted": false,
+          "category": "x",
+          "notes": "",
+          "createdAt": 1,
+          "updatedAt": 1
+        }
+      ],
+      "expected_balance_by_hand": 125,
+      "legacy": {
+        "balance": 125,
+        "items": [
+          {
+            "id": "e1",
+            "counted": true,
+            "shares": {
+              "a": 25,
+              "b": 25
+            },
+            "effect": 125,
+            "amount_in_base": 250
+          }
+        ]
+      }
+    },
+    {
+      "name": "moeda_estrangeira_b_pagou",
+      "base_currency": "BRL",
+      "items": [
+        {
+          "id": "e1",
+          "type": "expense",
+          "desc": "e1",
+          "amount": 50,
+          "currency": "USD",
+          "rate": 5,
+          "date": "2020-01-15",
+          "paidBy": "b",
+          "split": {
+            "mode": "equal"
+          },
+          "deleted": false,
+          "category": "x",
+          "notes": "",
+          "createdAt": 1,
+          "updatedAt": 1
+        }
+      ],
+      "expected_balance_by_hand": -125,
+      "legacy": {
+        "balance": -125,
+        "items": [
+          {
+            "id": "e1",
+            "counted": true,
+            "shares": {
+              "a": 25,
+              "b": 25
+            },
+            "effect": -125,
+            "amount_in_base": 250
+          }
+        ]
+      }
+    },
+    {
+      "name": "acerto_total_b_paga_a",
+      "base_currency": "BRL",
+      "items": [
+        {
+          "id": "e1",
+          "type": "expense",
+          "desc": "e1",
+          "amount": 200,
+          "currency": "BRL",
+          "rate": 1,
+          "date": "2020-01-15",
+          "paidBy": "a",
+          "split": {
+            "mode": "equal"
+          },
+          "deleted": false,
+          "category": "x",
+          "notes": "",
+          "createdAt": 1,
+          "updatedAt": 1
+        },
+        {
+          "id": "s1",
+          "type": "settle",
+          "desc": "Acerto",
+          "amount": 100,
+          "currency": "BRL",
+          "rate": 1,
+          "date": "2020-02-01",
+          "paidBy": "b",
+          "deleted": false,
+          "notes": "",
+          "createdAt": 1,
+          "updatedAt": 1
+        }
+      ],
+      "expected_balance_by_hand": 0,
+      "legacy": {
+        "balance": 0,
+        "items": [
+          {
+            "id": "e1",
+            "counted": true,
+            "shares": {
+              "a": 100,
+              "b": 100
+            },
+            "effect": 100,
+            "amount_in_base": 200
+          },
+          {
+            "id": "s1",
+            "counted": true,
+            "shares": null,
+            "effect": -100,
+            "amount_in_base": 100
+          }
+        ]
+      }
+    },
+    {
+      "name": "acerto_total_a_paga_b",
+      "base_currency": "BRL",
+      "items": [
+        {
+          "id": "e1",
+          "type": "expense",
+          "desc": "e1",
+          "amount": 200,
+          "currency": "BRL",
+          "rate": 1,
+          "date": "2020-01-15",
+          "paidBy": "b",
+          "split": {
+            "mode": "equal"
+          },
+          "deleted": false,
+          "category": "x",
+          "notes": "",
+          "createdAt": 1,
+          "updatedAt": 1
+        },
+        {
+          "id": "s1",
+          "type": "settle",
+          "desc": "Acerto",
+          "amount": 100,
+          "currency": "BRL",
+          "rate": 1,
+          "date": "2020-02-01",
+          "paidBy": "a",
+          "deleted": false,
+          "notes": "",
+          "createdAt": 1,
+          "updatedAt": 1
+        }
+      ],
+      "expected_balance_by_hand": 0,
+      "legacy": {
+        "balance": 0,
+        "items": [
+          {
+            "id": "e1",
+            "counted": true,
+            "shares": {
+              "a": 100,
+              "b": 100
+            },
+            "effect": -100,
+            "amount_in_base": 200
+          },
+          {
+            "id": "s1",
+            "counted": true,
+            "shares": null,
+            "effect": 100,
+            "amount_in_base": 100
+          }
+        ]
+      }
+    },
+    {
+      "name": "acerto_parcial_em_outra_moeda",
+      "base_currency": "BRL",
+      "items": [
+        {
+          "id": "e1",
+          "type": "expense",
+          "desc": "e1",
+          "amount": 1000,
+          "currency": "BRL",
+          "rate": 1,
+          "date": "2020-01-15",
+          "paidBy": "a",
+          "split": {
+            "mode": "equal"
+          },
+          "deleted": false,
+          "category": "x",
+          "notes": "",
+          "createdAt": 1,
+          "updatedAt": 1
+        },
+        {
+          "id": "s1",
+          "type": "settle",
+          "desc": "Acerto",
+          "amount": 20,
+          "currency": "USD",
+          "rate": 5,
+          "date": "2020-02-01",
+          "paidBy": "b",
+          "deleted": false,
+          "notes": "",
+          "createdAt": 1,
+          "updatedAt": 1
+        }
+      ],
+      "expected_balance_by_hand": 400,
+      "legacy": {
+        "balance": 400,
+        "items": [
+          {
+            "id": "e1",
+            "counted": true,
+            "shares": {
+              "a": 500,
+              "b": 500
+            },
+            "effect": 500,
+            "amount_in_base": 1000
+          },
+          {
+            "id": "s1",
+            "counted": true,
+            "shares": null,
+            "effect": -100,
+            "amount_in_base": 100
+          }
+        ]
+      }
+    },
+    {
+      "name": "parcela_futura_nao_entra_no_saldo",
+      "base_currency": "BRL",
+      "items": [
+        {
+          "id": "e1",
+          "type": "expense",
+          "desc": "e1",
+          "amount": 300,
+          "currency": "BRL",
+          "rate": 1,
+          "date": "2099-01-15",
+          "paidBy": "a",
+          "split": {
+            "mode": "equal"
+          },
+          "deleted": false,
+          "category": "x",
+          "notes": "",
+          "createdAt": 1,
+          "updatedAt": 1
+        },
+        {
+          "id": "e2",
+          "type": "expense",
+          "desc": "e2",
+          "amount": 100,
+          "currency": "BRL",
+          "rate": 1,
+          "date": "2020-01-15",
+          "paidBy": "a",
+          "split": {
+            "mode": "equal"
+          },
+          "deleted": false,
+          "category": "x",
+          "notes": "",
+          "createdAt": 1,
+          "updatedAt": 1
+        }
+      ],
+      "expected_balance_by_hand": 50,
+      "legacy": {
+        "balance": 50,
+        "items": [
+          {
+            "id": "e1",
+            "counted": false,
+            "shares": {
+              "a": 150,
+              "b": 150
+            },
+            "effect": 150,
+            "amount_in_base": 300
+          },
+          {
+            "id": "e2",
+            "counted": true,
+            "shares": {
+              "a": 50,
+              "b": 50
+            },
+            "effect": 50,
+            "amount_in_base": 100
+          }
+        ]
+      }
+    },
+    {
+      "name": "excluido_nao_entra_no_saldo",
+      "base_currency": "BRL",
+      "items": [
+        {
+          "id": "e1",
+          "type": "expense",
+          "desc": "e1",
+          "amount": 300,
+          "currency": "BRL",
+          "rate": 1,
+          "date": "2020-01-15",
+          "paidBy": "a",
+          "split": {
+            "mode": "equal"
+          },
+          "deleted": true,
+          "category": "x",
+          "notes": "",
+          "createdAt": 1,
+          "updatedAt": 1
+        },
+        {
+          "id": "e2",
+          "type": "expense",
+          "desc": "e2",
+          "amount": 100,
+          "currency": "BRL",
+          "rate": 1,
+          "date": "2020-01-15",
+          "paidBy": "a",
+          "split": {
+            "mode": "equal"
+          },
+          "deleted": false,
+          "category": "x",
+          "notes": "",
+          "createdAt": 1,
+          "updatedAt": 1
+        }
+      ],
+      "expected_balance_by_hand": 50,
+      "legacy": {
+        "balance": 50,
+        "items": [
+          {
+            "id": "e1",
+            "counted": false,
+            "shares": {
+              "a": 150,
+              "b": 150
+            },
+            "effect": 150,
+            "amount_in_base": 300
+          },
+          {
+            "id": "e2",
+            "counted": true,
+            "shares": {
+              "a": 50,
+              "b": 50
+            },
+            "effect": 50,
+            "amount_in_base": 100
+          }
+        ]
+      }
+    },
+    {
+      "name": "misto",
+      "base_currency": "BRL",
+      "items": [
+        {
+          "id": "e1",
+          "type": "expense",
+          "desc": "e1",
+          "amount": 200,
+          "currency": "BRL",
+          "rate": 1,
+          "date": "2020-01-15",
+          "paidBy": "a",
+          "split": {
+            "mode": "equal"
+          },
+          "deleted": false,
+          "category": "x",
+          "notes": "",
+          "createdAt": 1,
+          "updatedAt": 1
+        },
+        {
+          "id": "e2",
+          "type": "expense",
+          "desc": "e2",
+          "amount": 100,
+          "currency": "BRL",
+          "rate": 1,
+          "date": "2020-01-15",
+          "paidBy": "b",
+          "split": {
+            "mode": "percent",
+            "a": 70,
+            "b": 30
+          },
+          "deleted": false,
+          "category": "x",
+          "notes": "",
+          "createdAt": 1,
+          "updatedAt": 1
+        },
+        {
+          "id": "e3",
+          "type": "expense",
+          "desc": "e3",
+          "amount": 80,
+          "currency": "BRL",
+          "rate": 1,
+          "date": "2020-01-15",
+          "paidBy": "a",
+          "split": {
+            "mode": "full"
+          },
+          "deleted": false,
+          "category": "x",
+          "notes": "",
+          "createdAt": 1,
+          "updatedAt": 1
+        }
+      ],
+      "expected_balance_by_hand": 110,
+      "legacy": {
+        "balance": 110,
+        "items": [
+          {
+            "id": "e1",
+            "counted": true,
+            "shares": {
+              "a": 100,
+              "b": 100
+            },
+            "effect": 100,
+            "amount_in_base": 200
+          },
+          {
+            "id": "e2",
+            "counted": true,
+            "shares": {
+              "a": 70,
+              "b": 30
+            },
+            "effect": -70,
+            "amount_in_base": 100
+          },
+          {
+            "id": "e3",
+            "counted": true,
+            "shares": {
+              "a": 0,
+              "b": 80
+            },
+            "effect": 80,
+            "amount_in_base": 80
+          }
+        ]
+      }
+    },
+    {
+      "name": "caso_real_base_usd_despesas_em_brl",
+      "base_currency": "USD",
+      "items": [
+        {
+          "id": "e1",
+          "type": "expense",
+          "desc": "e1",
+          "amount": 3000,
+          "currency": "BRL",
+          "rate": 0.200787,
+          "date": "2020-01-15",
+          "paidBy": "b",
+          "split": {
+            "mode": "equal"
+          },
+          "deleted": false,
+          "category": "x",
+          "notes": "",
+          "createdAt": 1,
+          "updatedAt": 1
+        },
+        {
+          "id": "e2",
+          "type": "expense",
+          "desc": "e2",
+          "amount": 666,
+          "currency": "BRL",
+          "rate": 0.200787,
+          "date": "2020-01-15",
+          "paidBy": "a",
+          "split": {
+            "mode": "equal"
+          },
+          "deleted": false,
+          "category": "x",
+          "notes": "",
+          "createdAt": 1,
+          "updatedAt": 1
+        }
+      ],
+      "expected_balance_by_hand": -234.32,
+      "legacy": {
+        "balance": -234.32,
+        "items": [
+          {
+            "id": "e1",
+            "counted": true,
+            "shares": {
+              "a": 1500,
+              "b": 1500
+            },
+            "effect": -301.1805,
+            "amount_in_base": 602.361
+          },
+          {
+            "id": "e2",
+            "counted": true,
+            "shares": {
+              "a": 333,
+              "b": 333
+            },
+            "effect": 66.862071,
+            "amount_in_base": 133.724142
+          }
+        ]
+      }
+    },
+    {
+      "name": "arredondamento_um_centavo",
+      "base_currency": "BRL",
+      "items": [
+        {
+          "id": "e1",
+          "type": "expense",
+          "desc": "e1",
+          "amount": 100.01,
+          "currency": "BRL",
+          "rate": 1,
+          "date": "2020-01-15",
+          "paidBy": "a",
+          "split": {
+            "mode": "equal"
+          },
+          "deleted": false,
+          "category": "x",
+          "notes": "",
+          "createdAt": 1,
+          "updatedAt": 1
+        }
+      ],
+      "expected_balance_by_hand": null,
+      "legacy": {
+        "balance": 50.01,
+        "items": [
+          {
+            "id": "e1",
+            "counted": true,
+            "shares": {
+              "a": 50.005,
+              "b": 50.005
+            },
+            "effect": 50.005,
+            "amount_in_base": 100.01
+          }
+        ]
+      }
+    },
+    {
+      "name": "arredondamento_acumulado",
+      "base_currency": "BRL",
+      "items": [
+        {
+          "id": "e1",
+          "type": "expense",
+          "desc": "e1",
+          "amount": 10.01,
+          "currency": "BRL",
+          "rate": 1,
+          "date": "2020-01-15",
+          "paidBy": "a",
+          "split": {
+            "mode": "equal"
+          },
+          "deleted": false,
+          "category": "x",
+          "notes": "",
+          "createdAt": 1,
+          "updatedAt": 1
+        },
+        {
+          "id": "e2",
+          "type": "expense",
+          "desc": "e2",
+          "amount": 10.01,
+          "currency": "BRL",
+          "rate": 1,
+          "date": "2020-01-15",
+          "paidBy": "a",
+          "split": {
+            "mode": "equal"
+          },
+          "deleted": false,
+          "category": "x",
+          "notes": "",
+          "createdAt": 1,
+          "updatedAt": 1
+        },
+        {
+          "id": "e3",
+          "type": "expense",
+          "desc": "e3",
+          "amount": 10.01,
+          "currency": "BRL",
+          "rate": 1,
+          "date": "2020-01-15",
+          "paidBy": "a",
+          "split": {
+            "mode": "equal"
+          },
+          "deleted": false,
+          "category": "x",
+          "notes": "",
+          "createdAt": 1,
+          "updatedAt": 1
+        }
+      ],
+      "expected_balance_by_hand": null,
+      "legacy": {
+        "balance": 15.02,
+        "items": [
+          {
+            "id": "e1",
+            "counted": true,
+            "shares": {
+              "a": 5.005,
+              "b": 5.005
+            },
+            "effect": 5.005,
+            "amount_in_base": 10.01
+          },
+          {
+            "id": "e2",
+            "counted": true,
+            "shares": {
+              "a": 5.005,
+              "b": 5.005
+            },
+            "effect": 5.005,
+            "amount_in_base": 10.01
+          },
+          {
+            "id": "e3",
+            "counted": true,
+            "shares": {
+              "a": 5.005,
+              "b": 5.005
+            },
+            "effect": 5.005,
+            "amount_in_base": 10.01
+          }
+        ]
+      }
+    }
+  ],
+  "add_months": [
+    {
+      "date": "2026-01-31",
+      "months": 0,
+      "result": "2026-01-31"
+    },
+    {
+      "date": "2026-01-31",
+      "months": 1,
+      "result": "2026-02-28"
+    },
+    {
+      "date": "2026-01-31",
+      "months": 2,
+      "result": "2026-03-31"
+    },
+    {
+      "date": "2026-01-31",
+      "months": 3,
+      "result": "2026-04-30"
+    },
+    {
+      "date": "2026-01-31",
+      "months": 12,
+      "result": "2027-01-31"
+    },
+    {
+      "date": "2024-02-29",
+      "months": 12,
+      "result": "2025-02-28"
+    },
+    {
+      "date": "2026-11-30",
+      "months": 3,
+      "result": "2027-02-28"
+    },
+    {
+      "date": "2026-12-15",
+      "months": 1,
+      "result": "2027-01-15"
+    }
+  ]
+}
