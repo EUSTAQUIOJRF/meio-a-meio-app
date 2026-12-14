@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs><clipPath id="l"><polygon points="0,0 270,0 235,120 285,200 240,300 270,512 0,512"/></clipPath>
+<clipPath id="r"><polygon points="270,0 512,0 512,512 270,512 240,300 285,200 235,120"/></clipPath></defs>
+<rect width="512" height="512" rx="112" fill="#BE123C"/>
+<g clip-path="url(#l)"><g transform="translate(-14,-4)"><circle cx="256" cy="256" r="160" fill="#fff"/><circle cx="256" cy="256" r="124" fill="none" stroke="#FDA4AF" stroke-width="10"/></g></g>
+<g clip-path="url(#r)"><g transform="translate(14,4)"><circle cx="256" cy="256" r="160" fill="#FCD34D"/><circle cx="256" cy="256" r="124" fill="none" stroke="#F59E0B" stroke-width="10"/></g></g></svg>

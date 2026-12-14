@@ -1,6 +1,6 @@
 # Meio a Meio — desenho do produto
 
-**Status:** rascunho 1, para sua revisão. Nada aqui está fechado.
+**Status:** rascunho 2. Atualizado em 14/12/2026 com as respostas do João Eustáquio à seção 11.
 **Legenda:** ✅ **Decidido** = veio de você. 💡 **Proposta** = suposição minha, para você aceitar, mudar ou recusar. ❓ **Em aberto** = precisa da sua decisão (lista na seção 11).
 
 ## 0. O que já foi decidido
@@ -9,7 +9,14 @@
 - ✅ O **plano premium** libera todos os recursos que o app atual já tem e alguns novos, no estilo do Splitwise.
 - ✅ O casal continua usando o **app atual (PWA)** enquanto o produto novo é construído. O PWA fica no repositório `meio-a-meio` e só recebe correções.
 - ✅ Build na nuvem com **Expo / EAS**. Desenvolvimento no Windows durante a semana e no Mac aos fins de semana. A conta Apple Developer já existe.
-- ✅ O **nome** ainda depende da pesquisa de marca (seção 9).
+- ✅ **Grátis × premium** (seção 3) e **regras do limite diário**: aprovados como propostos.
+- ✅ **Plataformas:** iPhone **e Android** desde o início.
+- ✅ **Login:** só por **e-mail** (sem login social).
+- ✅ **Convidados sem conta** nos grupos: sim.
+- ✅ **Idiomas:** português do Brasil e inglês.
+- ✅ **Cobrança:** planos **mensal e anual**.
+- ✅ **Migração** do casal: só depois de uns 2 semanas de uso do app novo em teste.
+- ✅ **Nome:** "Meio a Meio" por ora. Alternativas e logomarcas na seção 9.
 
 ## 1. Visão
 
@@ -60,9 +67,41 @@ Cada linha é 💡 proposta e precisa da sua decisão:
 
 ## 4. Preço e comissão
 
-❓ Valores, mensal/anual/vitalício e teste grátis: **a definir** depois de comparar com os concorrentes.
+✅ Planos **mensal** e **anual**. 💡 Valores abaixo são proposta, a confirmar nas lojas.
 
-Comissão da Apple no Brasil (mudou em junho de 2026, **confirmar no App Store Connect antes de precificar**):
+### Preços dos concorrentes (pesquisa de dez/2026)
+
+Os preços variam por país, loja e promoção, e os blogs divergem entre si. Use como ordem de grandeza.
+
+| App | Plano pago | Grátis |
+|---|---|---|
+| **Splitwise Pro** | US$ 4,99/mês ou US$ 39,99/ano nos EUA (alguns relatam US$ 49,99 ou 59,99/ano na tela de assinatura). Na Europa, € 5,99/mês ou € 47,99/ano. Cobrado **por pessoa** | 3 a 4 lançamentos por dia, com anúncios |
+| **Settle Up Premium** | US$ 3,99/mês ou US$ 19,99/ano | Sem limite diário publicado, com anúncios |
+| **Splital Pro** | € 19,99/ano | Limitado |
+| **Splid Plus** | US$ 3,99 **uma vez só** | Grupos limitados, sem anúncios |
+| **Tricount** | Nenhum | Totalmente grátis |
+
+Fontes: [Splitwise (Hippo Split)](https://hipposplit.com/blog/splitwise-review/), [EconoGlance](https://www.econoglance.com/blog/splitwise-pro-price-2026), [GoodShare](https://goodshare.app/blog/splitwise-alternatives/), [Splital](https://splital.com/blog/splitwise-pro-vs-free).
+
+Leituras úteis:
+- A faixa de mercado é **US$ 20 a 60 por ano**. Splitwise fica no topo e Settle Up na base.
+- O limite do **nosso grátis (2/dia) é mais apertado** que o do Splitwise (3 a 4/dia). Isso pode afastar quem está só testando. Vale reavaliar para 3 depois de ver o uso real.
+- Há concorrente 100% grátis (Tricount). O premium precisa se justificar por **parcelas, multimoeda e resumos**, que são o nosso diferencial.
+- O Splitwise cobra por pessoa. ❓ No nosso caso, uma assinatura cobre só quem assina, ou o **grupo todo**? Cobrir o grupo seria um argumento de venda, mas custa receita e é mais complexo.
+
+### 💡 Proposta para o Brasil (a validar)
+
+| Plano | Preço sugerido | Observação |
+|---|---|---|
+| Mensal | **R$ 9,90** | Perto de US$ 2 em vez dos US$ 5 do Splitwise, pelo poder de compra |
+| Anual | **R$ 69,90** | Cerca de 40% de desconto sobre 12 meses. Equivale a R$ 5,80 por mês |
+| Teste grátis | 7 dias no anual | Opcional |
+
+As lojas oferecem faixas de preço fixas, e o valor final pode mudar um pouco. O preço em dólar e euro para o resto do mundo é definido à parte no App Store Connect e no Google Play Console.
+
+### Comissão das lojas
+
+**Apple, no Brasil** (mudou em junho de 2026, **confirmar no App Store Connect antes de precificar**):
 
 - Desde 18/06/2026, apps na App Store no Brasil podem oferecer **métodos de pagamento alternativos** e **links para um site** para concluir a compra. A Apple não faz reembolso nesses casos.
 - A comissão foi reduzida para **10% para a grande maioria dos desenvolvedores**, incluindo os do Programa de Pequenas Empresas.
@@ -70,7 +109,9 @@ Comissão da Apple no Brasil (mudou em junho de 2026, **confirmar no App Store C
 
 Fontes: [Apple Brasil](https://www.apple.com/br/newsroom/2026/06/apple-announces-changes-to-ios-in-brazil/), [Jornal de Brasília](https://jornaldebrasilia.com.br/noticias/economia/apple-libera-sistema-de-pagamentos-em-aplicativos-no-brasil-apos-acordo-com-o-cade/), [TecMundo](https://www.tecmundo.com.br/mercado/413975-apple-oficializa-lojas-externas-no-brasil-e-outros-meios-de-pagamento-na-app-store.htm).
 
-💡 Começar com o **sistema de compras da Apple** (mais simples, com restauração e reembolso tratados por ela) e reavaliar o pagamento alternativo quando houver receita.
+**Google Play:** a comissão e as regras de pagamento alternativo devem ser **conferidas no Play Console**. Não pesquisei neste rascunho.
+
+💡 Começar com o **sistema de compras de cada loja** (mais simples, com restauração e reembolso tratados por ela) e reavaliar o pagamento alternativo quando houver receita.
 
 ## 5. Modelo de dados (Postgres no Supabase)
 
@@ -97,7 +138,7 @@ Decisões embutidas:
 - **Saldo de cada membro** = tudo o que pagou − tudo o que consumiu ± acertos, na moeda principal do grupo, usando a cotação gravada em cada lançamento (igual ao app atual).
 - **Acerto** é sempre entre duas pessoas. 💡 O "quem paga quem" mínimo do grupo (simplificar dívidas) entra depois do MVP.
 - **Segurança por linha (RLS):** um usuário só enxerga e altera grupos de que é membro. **Escritas** passam por funções do servidor (`create_expense` etc.), que validam plano, limite diário e permissões. O app nunca recebe chave secreta.
-- ❓ **Convidados sem conta** (membro que existe só pelo nome): sim ou não? Facilita o uso, mas é mais uma regra para reivindicar a conta depois.
+- ✅ **Convidados sem conta** (membro que existe só pelo nome): sim. Mais tarde a pessoa pode criar conta e assumir o nome dela no grupo.
 
 ## 6. Arquitetura
 
@@ -105,11 +146,12 @@ Decisões embutidas:
 
 - **App:** Expo (React Native) + TypeScript, com navegação por arquivos (Expo Router). Interface **nativa**, não uma página web empacotada.
 - **Regras financeiras:** um pacote TypeScript puro (`packages/core`), sem tela, testado com `spec/golden-vectors.json`. É a parte mais cara de errar, então fica isolada.
-- **Banco e login:** Supabase (Postgres, Auth, RLS, Edge Functions). Login com **Apple** e **e-mail**. Google é opcional. Se houver login de terceiros, checar a regra vigente da Apple sobre oferecer "Entrar com a Apple".
+- **Banco e login:** Supabase (Postgres, Auth, RLS, Edge Functions). Login só por **e-mail** (código por e-mail ou senha). Sem login social, o que evita a regra da Apple de oferecer "Entrar com a Apple". Se um dia entrar Google ou Apple, rever isso.
 - **Offline:** banco local no aparelho (SQLite) com fila de envio. 💡 Primeiro uma versão simples (a última edição vale por linha, como hoje, mas com número de versão para detectar conflito).
-- **Assinaturas:** compras dentro do app pela Apple, validadas por um serviço intermediário (por exemplo RevenueCat) ou direto no servidor. Um webhook grava em `entitlements`.
+- **Assinaturas:** compras dentro do app pela **Apple e pelo Google Play**, validadas por um serviço intermediário (por exemplo RevenueCat, que cobre as duas lojas) ou direto no servidor. Um webhook grava em `entitlements`.
 - **Câmbio:** hoje o app usa serviços gratuitos. Para produção, conferir os termos de uso comerciais e escolher um provedor com garantia.
-- **Notificações:** `expo-notifications` com o serviço de push da Apple.
+- **Notificações:** `expo-notifications` (push da Apple e do Google).
+- **Idiomas:** português do Brasil e inglês desde o início, com textos separados do código (i18n). Moeda e data seguem a região do aparelho.
 - **Builds:** EAS Build e EAS Submit na nuvem, direto do Windows. GitHub Actions para testes automáticos.
 - **Ambientes:** pelo menos um projeto Supabase de **desenvolvimento** e um de **produção**.
 - **Testes:** unitários do núcleo financeiro, testes de RLS no banco e, mais tarde, testes de tela.
@@ -144,7 +186,7 @@ Conferir contra as **diretrizes vigentes da Apple** no momento da submissão:
 - Conta de demonstração e notas para o revisor.
 - Textos e capturas de tela em português. Categoria a escolher (Finanças ou Produtividade) conferindo os requisitos de cada uma.
 - **TestFlight** para beta interno e externo antes da submissão.
-- ❓ **Só iOS no início?** 💡 Sim. O Expo permite Android depois, com a mesma base.
+- ✅ **iOS e Android.** A mesma base Expo serve as duas. Isso soma o checklist do Google Play: conta de desenvolvedor (taxa única), formulário de segurança de dados, e **testes fechados obrigatórios para contas pessoais novas** (confirmar a regra vigente no Play Console).
 
 ## 9. Marca
 
