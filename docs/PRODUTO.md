@@ -1,6 +1,6 @@
 # Meio a Meio — desenho do produto
 
-**Status:** rascunho 2. Atualizado em 14/12/2026 com as respostas do João Eustáquio à seção 11.
+**Status:** rascunho 2. Atualizado em 14/12/2026 com as suas respostas à seção 11.
 **Legenda:** ✅ **Decidido** = veio de você. 💡 **Proposta** = suposição minha, para você aceitar, mudar ou recusar. ❓ **Em aberto** = precisa da sua decisão (lista na seção 11).
 
 ## 0. O que já foi decidido
@@ -174,7 +174,7 @@ tools/            scripts de apoio
 - **Técnico:** RLS em todas as tabelas, validação no servidor, nenhuma chave secreta no app, comunicação criptografada, logs sem valores financeiros e backups do banco.
 - 💡 Falar com um advogado ou especialista em LGPD antes do lançamento público para revisar política e termos.
 
-## 8. Checklist da App Store
+## 8. Checklist das lojas (App Store e Google Play)
 
 Conferir contra as **diretrizes vigentes da Apple** no momento da submissão:
 
@@ -203,32 +203,45 @@ Classes da Classificação de Nice (o INPI publica a 13ª edição, 2026) para p
 
 Pesquise as variações: **"Meio a Meio"**, "Meio e Meio", "MeioaMeio", "50/50" e nomes parecidos na pronúncia. Além do INPI, procurar o nome na App Store e no Google Play, em domínios (.com.br e .com) e nos perfis de redes sociais. Se o nome estiver livre, um **procurador de propriedade industrial** pode confirmar a análise e fazer o depósito.
 
+### Nome: "Meio a Meio" e 3 alternativas
+
+✅ Por ora fica **Meio a Meio**. Pesquisa no INPI (14/12/2026), classes 9, 35, 36 e 42: nenhum registro vigente, só extintos ou arquivados de empresas de outros ramos (confecções, alimentos). Falta checar nomes parecidos, lojas, domínios e redes.
+
+Alternativas sugeridas, **nenhuma pesquisada ainda**:
+
+| Nome | Ideia | Pontos fortes | Cuidados |
+|---|---|---|---|
+| **Quites** | "Estamos quites": dívida zerada | Curto, simpático, vira o objetivo do app. Funciona em inglês como nome inventado | Pode ser visto como descritivo. Podem existir outros apps com "quite" no nome |
+| **Racha** | "Racha a conta", expressão brasileira | Memorável e muito brasileiro | Nome comum, tende a ser registro fraco e a ter muita concorrência. Pouco claro para quem fala inglês |
+| **Acerta** | "Acerta as contas" | Remete ao botão central do app | Palavra comum. Provável conflito com marcas de outros setores |
+
+Os 4 nomes têm logomarca-conceito em `design/logos/` (SVG, 512×512, formato de ícone de app). Prévia: `design/logos/opcoes-de-logo.png`. São rascunhos de direção, sem tipografia nem versão final.
+
 Links: [lista de Nice 13 (2026) do INPI](https://www.gov.br/inpi/pt-br/servicos/marcas/classificacao-marcas/ListadeNiceNCL132026.pdf), [etapas do pedido de registro](https://www.gov.br/inpi/pt-br/plataforma-integrada-de-atendimento/arquivos/documentos/etapas-para-pedido-de-registro-de-marca.pdf).
 
 ## 10. Roadmap
 
-Cada fase só termina quando o critério de pronto for atendido.
+Cada fase só termina quando o critério de pronto for atendido. O app nasce para iPhone e Android.
 
 | Fase | O que entra | Pronto quando |
 |---|---|---|
 | **0. Fundação** | Este documento aprovado. Nome definido. Repositório e projetos Supabase dev/prod. Pacote `core` em TypeScript passando todos os `golden-vectors` (exceto os 2 de arredondamento, que mudam de propósito) | Testes verdes na CI |
 | **1. Banco** | Esquema, RLS, funções `create_expense`/`settle`, limite diário no servidor, login | Testes de RLS provam que um usuário não vê grupo de outro. Limite de 2/dia testado |
 | **2. App MVP** | Login, grupos, lançar/editar/excluir, 4 formas de divisão, saldo, acerto, várias moedas, parcelas, offline básico | Você e a Franciely usam por 2 semanas via build interno (EAS) |
-| **3. Premium** | Tela de assinatura, compras, plano no servidor, restaurar compras | Compra e restauração funcionando no ambiente de testes da Apple |
+| **3. Premium** | Tela de assinatura, compras, plano no servidor, restaurar compras | Compra e restauração funcionando no ambiente de testes da Apple e do Google |
 | **4. Loja** | Busca, resumo, exportação, notificações, acessibilidade, privacidade, exclusão de conta, capturas de tela, TestFlight externo | Aprovado pela revisão da Apple |
 | **5. Migração do casal** | Importar os dados do app atual (backup JSON) para o app novo e desligar o PWA | Os dois já usando só o app novo |
 
 ## 11. Perguntas em aberto
 
-1. **Grátis × Premium** (seção 3): a tabela está boa? O que sai ou entra em cada plano?
-2. **Limite diário** (seção 3): concorda com as 6 regras propostas?
-3. **Nome** e domínio, depois da pesquisa de marca.
-4. **Só iOS** no começo?
-5. **Login:** Apple e e-mail bastam, ou quer Google também?
-6. **Convidados sem conta** nos grupos: sim ou não?
-7. **Idiomas:** só português do Brasil no início?
-8. **Preço:** mensal, anual, vitalício? Com teste grátis?
-9. **Quando migrar** o casal do app atual para o novo?
+Respondidas em 14/12/2026: grátis × premium, limite diário, plataformas, login, convidados, idiomas, planos mensal e anual, migração. O nome está provisório (seção 9). Ficam:
+
+1. **Valores:** confirmar R$ 9,90/mês e R$ 69,90/ano (seção 4).
+2. **Assinatura do grupo:** cada pessoa assina por si, ou uma assinatura cobre o grupo todo?
+3. **Limite do grátis:** manter 2 por dia (decidido) ou testar 3 depois, como o Splitwise?
+4. **Nome final e logomarca:** escolher entre as 4 opções depois da pesquisa de marca.
+5. **Acesso por e-mail:** código enviado por e-mail (sem senha) ou e-mail e senha?
+6. **Taxas e regras do Google Play:** conferir comissão, pagamento alternativo e o teste fechado exigido de contas novas.
 
 ## 12. Riscos
 
