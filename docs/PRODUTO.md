@@ -16,7 +16,10 @@
 - ✅ **Idiomas:** português do Brasil e inglês.
 - ✅ **Cobrança:** planos **mensal e anual**.
 - ✅ **Migração** do casal: só depois de uns 2 semanas de uso do app novo em teste.
-- ✅ **Nome:** "Meio a Meio" por ora. Alternativas e logomarcas na seção 9.
+- ✅ **Preço:** **R$ 6,90 por mês** e **R$ 69,90 por ano**.
+- ✅ **Acesso:** e-mail com **código** enviado ao e-mail (sem senha).
+- ✅ **Armazenamento:** começar só com opções **sem custo inicial**.
+- ✅ **Nome proposto: DIVIDE** (funciona em português e inglês). O app atual do casal continua "Meio a Meio". Logo com o símbolo de porcentagem e um 5 de cada lado (5%5, lê-se 50/50): seção 9.
 
 ## 1. Visão
 
@@ -100,19 +103,21 @@ O que o Splitwise Pro oferece, segundo a descrição deles na loja: (1) recibos 
 
 ✅ **Objetivo definido por você:** oferecer o **mesmo que o Splitwise, mais barato**.
 
-### 💡 Proposta de preço (a validar)
+### ✅ Preço definido
 
-| Plano | Splitwise Brasil | Proposta | Diferença |
+| Plano | Splitwise Brasil | DIVIDE | Diferença |
 |---|---|---|---|
 | Mensal | R$ 9,90 | **R$ 6,90** | cerca de 30% menor |
-| Anual | R$ 99,90 | **R$ 49,90** | cerca de 50% menor. Equivale a R$ 4,16 por mês |
-| Teste grátis | | 7 dias no anual | opcional |
+| Anual | R$ 99,90 | **R$ 69,90** | cerca de 30% menor. Equivale a R$ 5,83 por mês |
 
-Pontos de atenção:
-- **"O mesmo" inclui itens caros de manter:** leitura de recibo por OCR (custo por foto, ou um serviço de IA) e armazenamento de fotos na nuvem. Esses dois são os que mais pesam no custo. Sugiro entrarem numa fase posterior ao MVP, com cota (por exemplo 2 GB por usuário em vez de 10 GB) para o custo não passar da receita.
-- **Cotações:** o Splitwise usa o Open Exchange Rates, que é pago para uso comercial. Precisamos de um provedor de câmbio com plano pago e conferir os termos.
-- **Quem for cobrado:** ainda em aberto (cada um ou o grupo, seção 11).
-- Descontando a comissão das lojas (seção abaixo), R$ 49,90 por ano rende cerca de R$ 42 líquidos na Apple antes de impostos, ou cerca de R$ 45 se usar pagamento alternativo.
+O anual dá cerca de 15% de desconto sobre 12 meses mensais (R$ 82,80). 💡 Teste grátis de 7 dias no anual é opcional.
+
+**Itens do Splitwise Pro que têm custo recorrente** (leitura de recibo por foto com OCR, recibos na nuvem, câmbio pago): ✅ ficam **fora do início**. Entram só quando a receita cobrir o custo, com limite de espaço por usuário. Até lá:
+- **Câmbio:** usar uma API gratuita e confirmar os termos de uso comercial. Se não permitir, trocar por provedor pago no momento do lançamento.
+- **Fotos de comprovante:** sem armazenamento próprio no início. Se entrar antes, usar o espaço gratuito do Supabase Storage (1 GB no plano grátis, conferir) com compressão da foto.
+- **Backup/exportação:** arquivo gerado no aparelho, sem custo de servidor.
+
+- Descontando a comissão das lojas (seção abaixo), R$ 69,90 por ano rende cerca de R$ 59 líquidos na Apple antes de impostos.
 
 ### Comissão das lojas
 
@@ -161,7 +166,7 @@ Decisões embutidas:
 
 - **App:** Expo (React Native) + TypeScript, com navegação por arquivos (Expo Router). Interface **nativa**, não uma página web empacotada.
 - **Regras financeiras:** um pacote TypeScript puro (`packages/core`), sem tela, testado com `spec/golden-vectors.json`. É a parte mais cara de errar, então fica isolada.
-- **Banco e login:** Supabase (Postgres, Auth, RLS, Edge Functions). Login só por **e-mail** (código por e-mail ou senha). Sem login social, o que evita a regra da Apple de oferecer "Entrar com a Apple". Se um dia entrar Google ou Apple, rever isso.
+- **Banco e login:** Supabase (Postgres, Auth, RLS, Edge Functions). Acesso só por **e-mail com código** (uma senha de uso único enviada ao e-mail, sem senha fixa). Sem login social, o que evita a regra da Apple de oferecer "Entrar com a Apple". Se um dia entrar Google ou Apple, rever isso.
 - **Offline:** banco local no aparelho (SQLite) com fila de envio. 💡 Primeiro uma versão simples (a última edição vale por linha, como hoje, mas com número de versão para detectar conflito).
 - **Assinaturas:** compras dentro do app pela **Apple e pelo Google Play**, validadas por um serviço intermediário (por exemplo RevenueCat, que cobre as duas lojas) ou direto no servidor. Um webhook grava em `entitlements`.
 - **Câmbio:** hoje o app usa serviços gratuitos. Para produção, conferir os termos de uso comerciais e escolher um provedor com garantia.
@@ -218,19 +223,24 @@ Classes da Classificação de Nice (o INPI publica a 13ª edição, 2026) para p
 
 Pesquise as variações: **"Meio a Meio"**, "Meio e Meio", "MeioaMeio", "50/50" e nomes parecidos na pronúncia. Além do INPI, procurar o nome na App Store e no Google Play, em domínios (.com.br e .com) e nos perfis de redes sociais. Se o nome estiver livre, um **procurador de propriedade industrial** pode confirmar a análise e fazer o depósito.
 
-### Nome: "Meio a Meio" e 3 alternativas
+### Nome: DIVIDE
 
-✅ Por ora fica **Meio a Meio**. Pesquisa no INPI (14/12/2026), classes 9, 35, 36 e 42: nenhum registro vigente, só extintos ou arquivados de empresas de outros ramos (confecções, alimentos). Falta checar nomes parecidos, lojas, domínios e redes.
+✅ Proposto por você. Funciona nos dois idiomas, mas tem cuidados:
 
-Alternativas sugeridas, **nenhuma pesquisada ainda**:
+- **Registrabilidade:** "divide" é um verbo comum e descreve o que o app faz (dividir despesas). O INPI tende a tratar nomes **descritivos** como registro fraco ou recusar. Para reforçar, o que protege mais é o **símbolo** (o logo com 5%5) e o **uso de uma grafia própria** no nome da marca. Um procurador deve avaliar isso antes de investir na identidade.
+- **Concorrência:** é provável que já existam apps e marcas chamados "Divide", "Dividir" ou parecidos em finanças. **Ainda não pesquisei** (a busca do INPI não abre daqui). Pesquise **DIVIDE** (e **DIVIDI**, **DIVIDIR**) no INPI nas classes **9, 36, 42 e 35**, e na App Store e Google Play.
+- **Domínios e redes:** conferir divide.app, divide.com.br e @divide nas redes. Um nome curto assim pode estar ocupado.
+- Se ficar inviável, planos B com o mesmo conceito: variações de grafia, ou "Meio a Meio" nos dois idiomas.
 
-| Nome | Ideia | Pontos fortes | Cuidados |
-|---|---|---|---|
-| **Quites** | "Estamos quites": dívida zerada | Curto, simpático, vira o objetivo do app. Funciona em inglês como nome inventado | Pode ser visto como descritivo. Podem existir outros apps com "quite" no nome |
-| **Racha** | "Racha a conta", expressão brasileira | Memorável e muito brasileiro | Nome comum, tende a ser registro fraco e a ter muita concorrência. Pouco claro para quem fala inglês |
-| **Acerta** | "Acerta as contas" | Remete ao botão central do app | Palavra comum. Provável conflito com marcas de outros setores |
+### Logomarca
 
-Os 4 nomes têm logomarca-conceito em `design/logos/` (SVG, 512×512, formato de ícone de app). Prévia: `design/logos/opcoes-de-logo.png`. São rascunhos de direção, sem tipografia nem versão final.
+Símbolo de **porcentagem** com um **5 pequeno de cada lado**, lido como 50/50. Todos os conceitos estão em `design/logos-divide/` (SVG 512×512, formato de ícone de app; prévia em `divide-opcoes.png`):
+
+- **A:** 5%5 alinhado, na cor verde-água do app atual.
+- **B:** os 5 nos cantos opostos, cada um junto do seu círculo.
+- **C:** versão em fundo escuro.
+
+Atenção: os 5 pequenos **somem em tamanho de ícone pequeno** (notificação, lista de apps). O % precisa funcionar sozinho. Os conceitos anteriores (Meio a Meio, Quites, Racha, Acerta) ficam em `design/logos/` como referência.
 
 Links: [lista de Nice 13 (2026) do INPI](https://www.gov.br/inpi/pt-br/servicos/marcas/classificacao-marcas/ListadeNiceNCL132026.pdf), [etapas do pedido de registro](https://www.gov.br/inpi/pt-br/plataforma-integrada-de-atendimento/arquivos/documentos/etapas-para-pedido-de-registro-de-marca.pdf).
 
@@ -249,14 +259,14 @@ Cada fase só termina quando o critério de pronto for atendido. O app nasce par
 
 ## 11. Perguntas em aberto
 
-Respondidas em 14/12/2026: grátis × premium, limite diário, plataformas, login, convidados, idiomas, planos mensal e anual, migração. O nome está provisório (seção 9). Ficam:
+Respondidas em 14/12/2026: grátis × premium, limite diário, plataformas, login por código de e-mail, convidados, idiomas, preço (R$ 6,90 e R$ 69,90), armazenamento sem custo inicial e migração. Ficam:
 
-1. **Valores:** confirmar R$ 6,90/mês e R$ 49,90/ano (seção 4).
-2. **Assinatura do grupo:** cada pessoa assina por si, ou uma assinatura cobre o grupo todo?
-3. **Limite do grátis:** manter 2 por dia (decidido) ou testar 3 depois, como o Splitwise?
-4. **Nome final e logomarca:** escolher entre as 4 opções depois da pesquisa de marca.
-5. **Acesso por e-mail:** código enviado por e-mail (sem senha) ou e-mail e senha?
-6. **Taxas e regras do Google Play:** conferir comissão, pagamento alternativo e o teste fechado exigido de contas novas.
+1. **Nome DIVIDE:** pesquisar no INPI (classes 9, 36, 42, 35), nas lojas, domínios e redes. Decidir depois do resultado.
+2. **Logomarca:** escolher entre A, B e C (seção 9).
+3. **Assinatura do grupo:** cada pessoa assina por si, ou uma assinatura cobre o grupo todo?
+4. **Limite do grátis:** manter 2 por dia (decidido) ou testar 3 depois, como o Splitwise?
+5. **Google Play:** conferir comissão, pagamento alternativo e o teste fechado exigido de contas novas.
+6. **Câmbio gratuito:** confirmar se os termos permitem uso comercial.
 
 ## 12. Riscos
 

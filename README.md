@@ -15,7 +15,7 @@ Versão de produto do Meio a Meio: divisão de despesas em grupos, para iPhone, 
 | `spec/golden-vectors.json` | 19 cenários com os números que o app atual calcula, para testar o núcleo financeiro novo |
 | `tools/generate_golden_vectors.py` | Gera o arquivo acima rodando o app atual num navegador |
 
-Comece por `docs/PRODUTO.md` (as perguntas em aberto estão na seção 11). Opções de logo em `design/logos/`.
+Comece por `docs/PRODUTO.md` (as perguntas em aberto estão na seção 11). Opções de logo em `design/logos-divide/` (atual) e `design/logos/` (primeiras ideias).
 
 ## Segredos
 
