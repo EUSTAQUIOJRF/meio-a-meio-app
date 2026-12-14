@@ -89,15 +89,30 @@ Leituras úteis:
 - Há concorrente 100% grátis (Tricount). O premium precisa se justificar por **parcelas, multimoeda e resumos**, que são o nosso diferencial.
 - O Splitwise cobra por pessoa. ❓ No nosso caso, uma assinatura cobre só quem assina, ou o **grupo todo**? Cobrir o grupo seria um argumento de venda, mas custa receita e é mais complexo.
 
-### 💡 Proposta para o Brasil (a validar)
+### Splitwise Pro no Brasil (App Store, telas enviadas em 14/12/2026)
 
-| Plano | Preço sugerido | Observação |
-|---|---|---|
-| Mensal | **R$ 9,90** | Perto de US$ 2 em vez dos US$ 5 do Splitwise, pelo poder de compra |
-| Anual | **R$ 69,90** | Cerca de 40% de desconto sobre 12 meses. Equivale a R$ 5,80 por mês |
-| Teste grátis | 7 dias no anual | Opcional |
+| Item | Valor |
+|---|---|
+| Mensal | R$ 9,90 (vários pacotes iguais), e um de R$ 19,90 |
+| Anual | R$ 99,90, e um de R$ 149,90 |
 
-As lojas oferecem faixas de preço fixas, e o valor final pode mudar um pouco. O preço em dólar e euro para o resto do mundo é definido à parte no App Store Connect e no Google Play Console.
+O que o Splitwise Pro oferece, segundo a descrição deles na loja: (1) recibos em alta resolução na nuvem, com 10 GB; (2) leitura de recibos por OCR e divisão por item; (3) backup em JSON baixável pelo site; (4) conversão de moedas com o Open Exchange Rates; (5) ferramenta de gastos por categoria; (6) busca em todo o histórico.
+
+✅ **Objetivo definido por você:** oferecer o **mesmo que o Splitwise, mais barato**.
+
+### 💡 Proposta de preço (a validar)
+
+| Plano | Splitwise Brasil | Proposta | Diferença |
+|---|---|---|---|
+| Mensal | R$ 9,90 | **R$ 6,90** | cerca de 30% menor |
+| Anual | R$ 99,90 | **R$ 49,90** | cerca de 50% menor. Equivale a R$ 4,16 por mês |
+| Teste grátis | | 7 dias no anual | opcional |
+
+Pontos de atenção:
+- **"O mesmo" inclui itens caros de manter:** leitura de recibo por OCR (custo por foto, ou um serviço de IA) e armazenamento de fotos na nuvem. Esses dois são os que mais pesam no custo. Sugiro entrarem numa fase posterior ao MVP, com cota (por exemplo 2 GB por usuário em vez de 10 GB) para o custo não passar da receita.
+- **Cotações:** o Splitwise usa o Open Exchange Rates, que é pago para uso comercial. Precisamos de um provedor de câmbio com plano pago e conferir os termos.
+- **Quem for cobrado:** ainda em aberto (cada um ou o grupo, seção 11).
+- Descontando a comissão das lojas (seção abaixo), R$ 49,90 por ano rende cerca de R$ 42 líquidos na Apple antes de impostos, ou cerca de R$ 45 se usar pagamento alternativo.
 
 ### Comissão das lojas
 
@@ -236,7 +251,7 @@ Cada fase só termina quando o critério de pronto for atendido. O app nasce par
 
 Respondidas em 14/12/2026: grátis × premium, limite diário, plataformas, login, convidados, idiomas, planos mensal e anual, migração. O nome está provisório (seção 9). Ficam:
 
-1. **Valores:** confirmar R$ 9,90/mês e R$ 69,90/ano (seção 4).
+1. **Valores:** confirmar R$ 6,90/mês e R$ 49,90/ano (seção 4).
 2. **Assinatura do grupo:** cada pessoa assina por si, ou uma assinatura cobre o grupo todo?
 3. **Limite do grátis:** manter 2 por dia (decidido) ou testar 3 depois, como o Splitwise?
 4. **Nome final e logomarca:** escolher entre as 4 opções depois da pesquisa de marca.
