@@ -48,6 +48,7 @@ Primeiro, casais. Depois, grupos pequenos (viagens, repúblicas, amigos). 💡 O
 | Saldo e acerto de contas | ✅ | ✅ |
 | Grupos e pessoas | ✅ | ✅ |
 | Histórico completo | ✅ | ✅ |
+| Acerto por Pix ("copia e cola" com o valor) | ✅ (depois do MVP) | ✅ |
 | Parcelas mensais | — | ✅ |
 | Várias moedas com cotação automática | — | ✅ |
 | Busca avançada | — | ✅ |
@@ -67,6 +68,22 @@ Cada linha é 💡 proposta e precisa da sua decisão:
 4. **Quem decide:** o **servidor**. O app mostra o contador, mas a regra é aplicada no banco, porque a do celular pode ser burlada.
 5. **Offline:** o app deixa lançar sem internet. Ao sincronizar, se passar do limite, o lançamento fica "pendente de plano" e o usuário vê o convite para assinar. Nada é apagado.
 6. **Exigências da loja:** botão "Restaurar compras" e termos claros no paywall (preço, período, renovação automática).
+
+## 3.1 Recursos futuros e ordem de entrada
+
+✅ Aprovado em 14/12/2026, a partir de recursos vistos em outro app (DivideJá). Ordem proposta, depois do MVP da fase 2:
+
+| Ordem | Recurso | Plano | Observação |
+|---|---|---|---|
+| 1 | **Acerto por Pix** (gerar o código "copia e cola" com o valor) | Grátis | Diferencial para o Brasil, e o Splitwise não tem. Só gera o código. O app **não movimenta dinheiro** nem se integra a banco |
+| 2 | **Convite por link** e **confirmação de pagamento** (quem recebeu confirma) | Grátis | Fecha o ciclo do acerto |
+| 3 | **Menos transferências** (quem paga quem com o mínimo de pagamentos) | Grátis para grupos de até 3 pessoas. Premium acima disso 💡 | Só faz diferença com 3 ou mais pessoas |
+| 4 | **Grupos temáticos** (viagem, churrasco, aniversário, casa) com ícone e rótulo | Grátis | Barato de fazer e deixa o app mais amigável |
+| 5 | **Cofrinho do evento** (contribuição antecipada para um caixa comum) | Premium | Mexe com saldo de caixa. Precisa de desenho próprio. Versão 2 |
+
+**Fora do escopo por enquanto:** lista de compras colaborativa e controle de bebidas por rodada. É outro produto, e dilui o foco em casal e grupo fixo.
+
+**Posicionamento:** o app é feito para o **dia a dia de casal e grupo fixo** (parcelas, várias moedas, saldo contínuo), não para eventos pontuais.
 
 ## 4. Preço e comissão
 
@@ -254,6 +271,7 @@ Cada fase só termina quando o critério de pronto for atendido. O app nasce par
 | **1. Banco** | Esquema, RLS, funções `create_expense`/`settle`, limite diário no servidor, login | Testes de RLS provam que um usuário não vê grupo de outro. Limite de 2/dia testado |
 | **2. App MVP** | Login, grupos, lançar/editar/excluir, 4 formas de divisão, saldo, acerto, várias moedas, parcelas, offline básico | Você e a Franciely usam por 2 semanas via build interno (EAS) |
 | **3. Premium** | Tela de assinatura, compras, plano no servidor, restaurar compras | Compra e restauração funcionando no ambiente de testes da Apple e do Google |
+| **3.5. Pix e convites** | Itens 1 e 2 da seção 3.1 | Acerto por Pix e convite por link funcionando com dados de teste |
 | **4. Loja** | Busca, resumo, exportação, notificações, acessibilidade, privacidade, exclusão de conta, capturas de tela, TestFlight externo | Aprovado pela revisão da Apple |
 | **5. Migração do casal** | Importar os dados do app atual (backup JSON) para o app novo e desligar o PWA | Os dois já usando só o app novo |
 
