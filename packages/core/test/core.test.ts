@@ -25,8 +25,8 @@ describe("apportion (regra do centavo que sobra)", () => {
     const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
     for (let k = 0; k < 20000; k++) {
       const n = 1 + Math.floor(rnd() * 7);
-      const w = Array.from({ length: n }, () => Math.floor(rnd() * 1000));
-      if (w.every((x) => x === 0)) w[0] = 1;
+      const w: number[] = Array.from({ length: n }, () => Math.floor(rnd() * 1000));
+      if (Math.max(...w) === 0) w[0] = 1;
       const total = Math.floor(rnd() * 5_000_000) * (rnd() < 0.1 ? -1 : 1);
       const parts = apportion(total, w);
       expect(parts.reduce((a, b) => a + b, 0)).toBe(total);
