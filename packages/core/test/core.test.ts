@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { apportion, convertMinor, installmentDates, netBalances, sharesInBase, simplifyDebts, toMinor, type Entry } from "../src/index.js";
+import { apportion, convertMinor, installmentDates, netBalances, sharesInBase, simplifyDebts, toMinor, type Entry } from "../src/index";
 
 describe("dinheiro", () => {
   it("toMinor arredonda sem erro de ponto flutuante", () => {

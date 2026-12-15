@@ -1,4 +1,4 @@
-import { apportion, convertMinor, type Minor } from "./money.js";
+import { apportion, convertMinor, type Minor } from "./money";
 
 export type MemberId = string;
 

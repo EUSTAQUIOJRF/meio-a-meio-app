@@ -1,3 +1,3 @@
-export * from "./money.js";
-export * from "./ledger.js";
-export * from "./installments.js";
+export * from "./money";
+export * from "./ledger";
+export * from "./installments";

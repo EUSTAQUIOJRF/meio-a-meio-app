@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import vectors from "../../../spec/golden-vectors.json";
-import { addMonths, netBalances, toMinor, type Entry } from "../src/index.js";
+import { addMonths, netBalances, toMinor, type Entry } from "../src/index";
 
 const TODAY = "2026-12-14"; // datas 2020 são passadas e 2099 futuras nos vetores
 
