@@ -6,7 +6,7 @@ Versão de produto do Meio a Meio: divisão de despesas em grupos, para iPhone, 
 
 ## Status
 
-**Fase 0 (fundação), em andamento.** Já existe o núcleo financeiro testado. Ainda não há app. O que existe:
+**Fase 0 (fundação), em andamento.** Núcleo financeiro e banco (fase 1) escritos e testados. Ainda não há app. O que existe:
 
 | Pasta | Conteúdo |
 |---|---|
@@ -14,6 +14,7 @@ Versão de produto do Meio a Meio: divisão de despesas em grupos, para iPhone, 
 | `spec/regras-do-app-atual.md` | Regras do app atual escritas a partir do código, e o que muda no app novo |
 | `spec/golden-vectors.json` | 19 cenários com os números que o app atual calcula, para testar o núcleo financeiro novo |
 | `packages/core/` | Núcleo financeiro em TypeScript: dinheiro em centavos, divisão com regra do centavo que sobra, saldo por membro, menos transferências e parcelas. Roda `npm test` |
+| `supabase/` | Banco: tabelas, segurança por linha, funções de escrita, limite diário e convites, com testes (`tools/run_db_tests.sh`) |
 | `tools/generate_golden_vectors.py` | Gera o arquivo acima rodando o app atual num navegador |
 
 Comece por `docs/PRODUTO.md` (as perguntas em aberto estão na seção 11). Opções de logo em `design/logos-divide/` (atual) e `design/logos/` (primeiras ideias).
