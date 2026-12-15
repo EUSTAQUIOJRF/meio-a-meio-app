@@ -18,7 +18,7 @@
 - ✅ **Migração** do casal: só depois de uns 2 semanas de uso do app novo em teste.
 - ✅ **Preço:** **R$ 6,90 por mês** e **R$ 69,90 por ano**.
 - ✅ **Acesso:** e-mail com **código** enviado ao e-mail (sem senha).
-- ✅ **Armazenamento:** começar só com opções **sem custo inicial**.
+- ✅ **Custo zero ou próximo de zero no início** (seção 4.1), inclusive câmbio gratuito e armazenamento sem custo.
 - ⏸️ **Nome e marca: em pausa** (14/12/2026). "DIVIDE" tem muitos apps com nome igual ou parecido (ex.: "DivideJá") e foi descartado por ora. O nome de trabalho segue sendo "Meio a Meio". Logos em `design/` são só rascunho.
 
 ## 1. Visão
@@ -149,6 +149,26 @@ Fontes: [Apple Brasil](https://www.apple.com/br/newsroom/2026/06/apple-announces
 **Google Play:** a comissão e as regras de pagamento alternativo devem ser **conferidas no Play Console**. Não pesquisei neste rascunho.
 
 💡 Começar com o **sistema de compras de cada loja** (mais simples, com restauração e reembolso tratados por ela) e reavaliar o pagamento alternativo quando houver receita.
+
+## 4.1 Princípio: custo zero (ou quase) no início
+
+✅ Definido em 14/12/2026: todo o custo do app, no começo, deve ser **zero ou próximo de zero**. Quando houver dúvida entre uma opção paga e uma gratuita, escolhe-se a gratuita, e o limite dela vira um item de monitoramento.
+
+| Item | Escolha gratuita | Limite / cuidado | Quando passa a custar |
+|---|---|---|---|
+| **Câmbio** | **Frankfurter** (sem chave, uso comercial permitido, código aberto) como principal. **ExchangeRate-API (endpoint aberto)** como reserva | Taxas diárias, sem garantia de disponibilidade. A reserva exige **link de atribuição** e proíbe redistribuir os dados. O app busca as taxas **direto do aparelho** (não passa pelo nosso servidor) e guarda em cache por dia | Se algum deles sair do ar ou mudar os termos: trocar de provedor |
+| **Banco, login e funções** | **Supabase Free** | 500 MB de banco, 50 mil usuários ativos por mês, 5 GB de tráfego, 1 GB de arquivos. **Pausa após 1 semana sem uso**. **Só 2 projetos ativos** na conta. **Sem backup automático no plano grátis** | Perto de 400 MB de banco, ou ao precisar de backup/sem pausa: plano Pro, US$ 25 por mês |
+| **Build do app** | **EAS Free** | 15 builds de iOS e 15 de Android por mês, fila de baixa prioridade. Acabando a cota, **não cobra**: só espera a virada do mês | Se a cota não bastar: plano Starter, US$ 19 por mês |
+| **Contas de loja** | Apple Developer já paga | Google Play tem taxa única (confirmar o valor) | — |
+| **Política de privacidade e termos** | Páginas estáticas no GitHub Pages | — | — |
+| **Envio do código de login por e-mail** | A confirmar | O e-mail embutido do Supabase costuma ter limite muito baixo de envios. Provavelmente precisaremos de um serviço de e-mail com plano gratuito | Se passar do plano gratuito |
+| **Assinaturas** | RevenueCat tem plano grátis (confirmar o limite) ou validação direta no servidor | — | — |
+| **Fotos de comprovante e OCR** | Fora do início | — | Ver seção 4 |
+
+**Pontos que exigem decisão:**
+1. **Projetos Supabase:** a conta grátis tem 2 projetos ativos. Hoje um é o do app do casal (PWA). O novo **desenvolvimento** ocuparia o segundo. Um **projeto de produção** só caberá depois de migrar o casal e desligar o PWA, ou com plano pago.
+2. **Backup:** como o plano grátis não faz backup, vamos gerar cópias periódicas por conta própria (por exemplo uma rotina gratuita no GitHub Actions, com o resultado guardado em local privado) e oferecer exportação ao usuário.
+3. **Pausa:** com usuários reais o projeto não fica parado, mas mantemos a rotina de "ping" diária enquanto o uso for pequeno.
 
 ## 5. Modelo de dados (Postgres no Supabase)
 
