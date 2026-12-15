@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "Meio a Meio",
-    "slug": "meio-a-meio",
+    "name": "0a0",
+    "slug": "zero-a-zero",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "meioameio",
+    "scheme": "zeroazero",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.eustaquiojrf.meioameio"
+      "bundleIdentifier": "com.eustaquiojrf.zeroazero"
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +19,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.eustaquiojrf.meioameio"
+      "package": "com.eustaquiojrf.zeroazero"
     },
     "web": {
       "favicon": "./assets/images/favicon.png"

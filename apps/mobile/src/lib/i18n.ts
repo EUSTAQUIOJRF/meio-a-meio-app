@@ -2,7 +2,7 @@ import { getLocales } from 'expo-localization';
 
 const dict = {
   'pt-BR': {
-    appName: 'Meio a Meio',
+    appName: '0a0',
     email: 'Seu e-mail',
     sendCode: 'Enviar código',
     code: 'Código de 6 dígitos',
@@ -24,7 +24,7 @@ const dict = {
     errInvalid: 'Confira os dados informados.',
   },
   en: {
-    appName: 'Meio a Meio',
+    appName: '0a0',
     email: 'Your email',
     sendCode: 'Send code',
     code: '6-digit code',

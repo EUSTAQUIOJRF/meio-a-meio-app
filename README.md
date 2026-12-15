@@ -1,6 +1,6 @@
-# Meio a Meio — app (produto)
+# 0a0 — app (produto)
 
-Versão de produto do Meio a Meio: divisão de despesas em grupos, para iPhone, com plano grátis (2 lançamentos por dia) e premium.
+Versão de produto do 0a0 ("zero a zero"): divisão de despesas em grupos, para iPhone, com plano grátis (2 lançamentos por dia) e premium.
 
 > O app que o casal usa hoje é o PWA do repositório [`meio-a-meio`](https://github.com/EUSTAQUIOJRF/meio-a-meio). Este repositório é o produto novo, construído do zero com Expo / React Native e Supabase.
 

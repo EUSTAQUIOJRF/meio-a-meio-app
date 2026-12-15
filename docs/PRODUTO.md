@@ -1,4 +1,4 @@
-# Meio a Meio — desenho do produto
+# 0a0 — desenho do produto
 
 **Status:** rascunho 2. Atualizado em 14/12/2026 com as suas respostas à seção 11.
 **Legenda:** ✅ **Decidido** = veio de você. 💡 **Proposta** = suposição minha, para você aceitar, mudar ou recusar. ❓ **Em aberto** = precisa da sua decisão (lista na seção 11).
@@ -19,7 +19,7 @@
 - ✅ **Preço:** **R$ 6,90 por mês** e **R$ 69,90 por ano**.
 - ✅ **Acesso:** e-mail com **código** enviado ao e-mail (sem senha).
 - ✅ **Custo zero ou próximo de zero no início** (seção 4.1), inclusive câmbio gratuito e armazenamento sem custo.
-- ⏸️ **Nome e marca: em pausa** (14/12/2026). "DIVIDE" tem muitos apps com nome igual ou parecido (ex.: "DivideJá") e foi descartado por ora. O nome de trabalho segue sendo "Meio a Meio". Logos em `design/` são só rascunho.
+- ✅ **Nome definitivo: 0a0** ("zero a zero"), escolhido em 15/12/2026. Lembra o placar de empate, o 50/50 e a soma zero. Identificador técnico dos apps: `com.eustaquiojrf.zeroazero` (o Android não aceita segmento começando por número). Pesquisa nas lojas feita pelo próprio usuário: nenhum app com esse nome. **Falta a pesquisa no INPI** (classes 9, 36, 42 e 35) e de domínio/redes. "Meio a Meio" continua só como nome do app antigo (PWA) do casal.
 
 ## 1. Visão
 
