@@ -6,7 +6,7 @@
 3. `0003_functions.sql` — funções que fazem toda escrita: grupo, convidado, despesa, parcelas, edição com versão, acerto, saldo, uso do dia, exclusão de conta.
 4. `0004_invites.sql` — convite por código (16 caracteres, 7 dias) e entrada no grupo, inclusive assumindo o lugar de um convidado.
 
-Regras no servidor: limite de **2 lançamentos por dia** no plano grátis (no fuso do usuário), **parcelas e outra moeda só no premium**, parcelamento conta **1**, edição/exclusão/acerto **não contam**, as partes precisam somar o total e a conversão de moeda é conferida.
+Regras no servidor: limite de **3 lançamentos por dia** no plano grátis (no fuso do usuário), **parcelas e outra moeda só no premium**, parcelamento conta **1**, edição/exclusão/acerto **não contam**, as partes precisam somar o total e a conversão de moeda é conferida.
 
 ## Testar
 

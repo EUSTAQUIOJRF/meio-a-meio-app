@@ -37,7 +37,7 @@ begin
     'INVALID:date');
 
   -- parcelamento premium: 3x de 100,00 em datas distintas, passadas, conta como 1 lançamento
-  perform t.eq('uso antes das parcelas', (my_usage()->>'used_today')::int, 2);
+  perform t.eq('uso antes das parcelas', (my_usage()->>'used_today')::int, 3);
   res := create_expense(g, ana, 'TV', 'BRL', 1, null, '', jsonb_build_array(
      jsonb_build_object('amount_minor',10000,'amount_base_minor',10000,'spent_on','2020-01-31',
         'shares', jsonb_build_array(jsonb_build_object('member_id',ana,'share_base_minor',5000),jsonb_build_object('member_id',bia,'share_base_minor',5000))),
@@ -46,7 +46,7 @@ begin
      jsonb_build_object('amount_minor',10000,'amount_base_minor',10000,'spent_on',(current_date+90)::text,
         'shares', jsonb_build_array(jsonb_build_object('member_id',ana,'share_base_minor',5000),jsonb_build_object('member_id',bia,'share_base_minor',5000)))));
   perform t.eq('3 parcelas criadas', jsonb_array_length(res->'ids'), 3);
-  perform t.eq('parcelas contam como 1', (my_usage()->>'used_today')::int, 3);
+  perform t.eq('parcelas contam como 1', (my_usage()->>'used_today')::int, 4);
   perform t.eq('mesma série', (select count(distinct series_id) from expenses where description='TV')::int, 1);
 end $body$;
 

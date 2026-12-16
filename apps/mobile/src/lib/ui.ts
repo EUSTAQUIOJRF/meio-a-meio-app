@@ -23,5 +23,8 @@ export const ui = StyleSheet.create({
   pos: { color: '#047857', fontWeight: '600' },
   neg: { color: '#B91C1C', fontWeight: '600' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  celebrate: { alignSelf: 'stretch', backgroundColor: '#0F766E', borderRadius: 16, paddingVertical: 28, paddingHorizontal: 16, alignItems: 'center', gap: 4 },
+  celebrateTitle: { color: '#fff', fontSize: 34, fontWeight: '800', textAlign: 'center' },
+  celebrateSub: { color: '#FCD34D', fontSize: 26, fontWeight: '800', textAlign: 'center' },
   cardSub: { color: '#64748B', marginTop: 2 },
 });

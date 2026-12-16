@@ -5,7 +5,7 @@
 
 ## 0. O que já foi decidido
 
-- ✅ O app novo é **gratuito para baixar**, com **até 2 lançamentos por dia** no plano grátis.
+- ✅ O app novo é **gratuito para baixar**, com **até 3 lançamentos por dia** no plano grátis (era 2; mudou em 16/12/2026, depois do primeiro teste).
 - ✅ O **plano premium** libera todos os recursos que o app atual já tem e alguns novos, no estilo do Splitwise.
 - ✅ O casal continua usando o **app atual (PWA)** enquanto o produto novo é construído. O PWA fica no repositório `meio-a-meio` e só recebe correções.
 - ✅ Build na nuvem com **Expo / EAS**. Desenvolvimento no Windows durante a semana e no Mac aos fins de semana. A conta Apple Developer já existe.
@@ -39,11 +39,11 @@ Primeiro, casais. Depois, grupos pequenos (viagens, repúblicas, amigos). 💡 O
 
 ## 3. Grátis × Premium
 
-✅ Limite do grátis: **2 lançamentos por dia**. O resto da tabela é 💡 proposta minha.
+✅ Limite do grátis: **3 lançamentos por dia** (decidido em 16/12/2026; antes 2). O resto da tabela é 💡 proposta minha.
 
 | Recurso | Grátis | Premium |
 |---|---|---|
-| Lançar despesas | 2 por dia | Sem limite |
+| Lançar despesas | 3 por dia | Sem limite |
 | Formas de dividir (meio a meio, %, valores, integral) | ✅ | ✅ |
 | Saldo e acerto de contas | ✅ | ✅ |
 | Grupos e pessoas | ✅ | ✅ |
@@ -105,7 +105,7 @@ Fontes: [Splitwise (Hippo Split)](https://hipposplit.com/blog/splitwise-review/)
 
 Leituras úteis:
 - A faixa de mercado é **US$ 20 a 60 por ano**. Splitwise fica no topo e Settle Up na base.
-- O limite do **nosso grátis (2/dia) é mais apertado** que o do Splitwise (3 a 4/dia). Isso pode afastar quem está só testando. Vale reavaliar para 3 depois de ver o uso real.
+- O limite do **nosso grátis (3/dia)** fica no mesmo nível do Splitwise (3 a 4/dia). Vale reavaliar depois de ver o uso real.
 - Há concorrente 100% grátis (Tricount). O premium precisa se justificar por **parcelas, multimoeda e resumos**, que são o nosso diferencial.
 - O Splitwise cobra por pessoa. ❓ No nosso caso, uma assinatura cobre só quem assina, ou o **grupo todo**? Cobrir o grupo seria um argumento de venda, mas custa receita e é mais complexo.
 
@@ -302,7 +302,7 @@ Respondidas em 14/12/2026: grátis × premium, limite diário, plataformas, logi
 1. **Nome DIVIDE:** pesquisar no INPI (classes 9, 36, 42, 35), nas lojas, domínios e redes. Decidir depois do resultado.
 2. **Logomarca:** escolher entre A, B e C (seção 9).
 3. **Assinatura do grupo:** cada pessoa assina por si, ou uma assinatura cobre o grupo todo?
-4. **Limite do grátis:** manter 2 por dia (decidido) ou testar 3 depois, como o Splitwise?
+4. ~~Limite do grátis~~ ✅ decidido em 16/12/2026: 3 por dia.
 5. **Google Play:** conferir comissão, pagamento alternativo e o teste fechado exigido de contas novas.
 6. **Câmbio gratuito:** confirmar se os termos permitem uso comercial.
 

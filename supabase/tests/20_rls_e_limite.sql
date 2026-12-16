@@ -45,7 +45,7 @@ set role anon;
 select t.fails('anon não cria grupo', $$select create_group('x','BRL','y')$$, 'permission denied');
 reset role;
 
--- ===== Limite diário: 2 por dia no grátis =====
+-- ===== Limite diário: 3 por dia no grátis =====
 select t.login('00000000-0000-0000-0000-00000000000a');
 do $body$
 declare
@@ -59,18 +59,18 @@ begin
      'shares', jsonb_build_array(jsonb_build_object('member_id',ana,'share_base_minor',5001),
                                  jsonb_build_object('member_id',bia,'share_base_minor',5000))));
   sql := format($f$select create_expense(%L,%L,'Mercado','BRL',1,null,'',%L::jsonb)$f$, g, ana, rows1::text);
-  execute sql; execute sql;
-  perform t.eq('2 lançamentos criados', (select (my_usage()->>'used_today')::int), 2);
-  perform t.fails('3º lançamento do dia é barrado', sql, 'DAILY_LIMIT');
-  perform t.eq('o 3º não foi gravado', (select count(*) from expenses)::int, 2);
-  perform t.eq('contador continua 2', (select (my_usage()->>'used_today')::int), 2);
-  perform t.eq('limite informado', (select (my_usage()->>'daily_limit')::int), 2);
+  execute sql; execute sql; execute sql;
+  perform t.eq('3 lançamentos criados', (select (my_usage()->>'used_today')::int), 3);
+  perform t.fails('4º lançamento do dia é barrado', sql, 'DAILY_LIMIT');
+  perform t.eq('o 4º não foi gravado', (select count(*) from expenses)::int, 3);
+  perform t.eq('contador continua 3', (select (my_usage()->>'used_today')::int), 3);
+  perform t.eq('limite informado', (select (my_usage()->>'daily_limit')::int), 3);
 
   -- editar e excluir não contam; acerto não conta
   perform update_expense((select id from expenses limit 1), 1, ana, 'Mercado 2', 'BRL', 1, null, '', rows1->0);
   perform delete_expense((select id from expenses order by created_at limit 1));
   perform create_settlement(g, bia, ana, 1000, 'BRL', 1, 1000, current_date);
-  perform t.eq('editar/excluir/acertar não contam', (select (my_usage()->>'used_today')::int), 2);
+  perform t.eq('editar/excluir/acertar não contam', (select (my_usage()->>'used_today')::int), 3);
 
   -- recursos premium
   perform t.fails('parcelas exigem premium',

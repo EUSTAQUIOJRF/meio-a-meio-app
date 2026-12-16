@@ -149,7 +149,14 @@ export default function GroupScreen() {
             <Text style={Number(b.net_minor) >= 0 ? ui.pos : ui.neg}>{fmt(Number(b.net_minor), currency)}</Text>
           </View>
         ))}
-        {debts.length === 0 ? <Text style={ui.hint}>{t('allSettled')}</Text> : debts.map((d, i) => (
+        {debts.length === 0 ? (
+          expenses.length > 0 ? (
+            <View style={ui.celebrate}>
+              <Text style={ui.celebrateTitle}>{t('allSettled')}</Text>
+              <Text style={ui.celebrateSub}>{t('allSettledSub')}</Text>
+            </View>
+          ) : null
+        ) : debts.map((d, i) => (
           <View key={i} style={[ui.card, ui.row]}>
             <Text style={{ flex: 1 }}>{nameOf(d.from)} {t('owes')} {fmt(d.amountMinor, currency)} {t('to')} {nameOf(d.to)}</Text>
             <Pressable style={ui.chip} onPress={() => settle(d.from, d.to, d.amountMinor)}><Text style={ui.chipText}>{t('settle')}</Text></Pressable>
