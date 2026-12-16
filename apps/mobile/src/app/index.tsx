@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useRouter } from 'expo-router';
 import { FlatList, Pressable, SafeAreaView, Text, TextInput, View } from 'react-native';
 import { supabase } from '@/lib/supabase';
 import { t } from '@/lib/i18n';
@@ -7,6 +8,7 @@ import { ui } from '@/lib/ui';
 type Group = { id: string; name: string; base_currency: string };
 
 export default function Home() {
+  const router = useRouter();
   const [groups, setGroups] = useState<Group[] | null>(null);
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('');
@@ -58,10 +60,10 @@ export default function Home() {
           <FlatList data={groups} keyExtractor={(g) => g.id} contentContainerStyle={{ gap: 10 }}
             ListEmptyComponent={<Text style={ui.hint}>{t('noGroups')}</Text>}
             renderItem={({ item }) => (
-              <View style={ui.card}>
+              <Pressable style={ui.card} onPress={() => router.push(`/group/${item.id}`)}>
                 <Text style={ui.cardTitle}>{item.name}</Text>
                 <Text style={ui.cardSub}>{item.base_currency}</Text>
-              </View>
+              </Pressable>
             )} />
         )}
         {!!error && <Text style={ui.error}>{error}</Text>}

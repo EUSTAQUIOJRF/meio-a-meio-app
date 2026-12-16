@@ -2,8 +2,8 @@ import { StyleSheet } from 'react-native';
 
 export const ui = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#fff' },
-  body: { flex: 1, padding: 24, gap: 14, justifyContent: 'center' },
-  list: { flex: 1, padding: 24, gap: 12 },
+  body: { flex: 1, padding: 24, gap: 14, justifyContent: 'center', width: '100%', maxWidth: 560, alignSelf: 'center' },
+  list: { flex: 1, padding: 24, gap: 12, width: '100%', maxWidth: 560, alignSelf: 'center' },
   title: { fontSize: 28, fontWeight: '700', color: '#0F766E' },
   hint: { color: '#475569' },
   input: { borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 10, padding: 12, fontSize: 16 },
@@ -12,7 +12,16 @@ export const ui = StyleSheet.create({
   disabled: { opacity: 0.5 },
   link: { color: '#0F766E', textAlign: 'center', paddingVertical: 8 },
   error: { color: '#B91C1C' },
-  card: { borderWidth: 1, borderColor: '#E2E8F0', borderRadius: 12, padding: 14 },
+  card: { alignSelf: 'stretch', borderWidth: 1, borderColor: '#E2E8F0', borderRadius: 12, padding: 14 },
   cardTitle: { fontSize: 17, fontWeight: '600' },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  h2: { fontSize: 18, fontWeight: '700', color: '#0F172A', marginTop: 8 },
+  chip: { borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 999, paddingVertical: 6, paddingHorizontal: 12 },
+  chipOn: { backgroundColor: '#0F766E', borderColor: '#0F766E' },
+  chipText: { color: '#334155' },
+  chipTextOn: { color: '#fff' },
+  pos: { color: '#047857', fontWeight: '600' },
+  neg: { color: '#B91C1C', fontWeight: '600' },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   cardSub: { color: '#64748B', marginTop: 2 },
 });
