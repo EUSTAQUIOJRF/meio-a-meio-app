@@ -2,6 +2,7 @@ import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
+import { LangProvider } from '@/lib/lang';
 import { SessionProvider, useSession } from '@/lib/session';
 import { ThemeProvider, useTheme } from '@/lib/theme';
 
@@ -31,9 +32,11 @@ function Guard() {
 export default function RootLayout() {
   return (
     <ThemeProvider>
-      <SessionProvider>
-        <Guard />
-      </SessionProvider>
+      <LangProvider>
+        <SessionProvider>
+          <Guard />
+        </SessionProvider>
+      </LangProvider>
     </ThemeProvider>
   );
 }

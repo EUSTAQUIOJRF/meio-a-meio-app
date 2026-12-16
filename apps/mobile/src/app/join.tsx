@@ -5,6 +5,7 @@ import { Field } from '@/components/Field';
 import { Pill } from '@/components/Pill';
 import { Screen } from '@/components/Screen';
 import { normalizeCode } from '@/lib/invite';
+import { useLang } from '@/lib/lang';
 import { supabase } from '@/lib/supabase';
 import { t } from '@/lib/i18n';
 import { useUi } from '@/lib/theme';
@@ -14,6 +15,7 @@ type Guest = { id: string; display_name: string };
 export default function Join() {
   const router = useRouter();
   const s = useUi();
+  useLang();
   const [code, setCode] = useState('');
   const [groupName, setGroupName] = useState('');
   const [guests, setGuests] = useState<Guest[] | null>(null); // null = ainda na etapa do código
@@ -71,7 +73,7 @@ export default function Join() {
               </View>
             </>
           )}
-          <Field label={t('myName')} placeholder="Ex.: Franciely" value={name} onChangeText={setName} />
+          <Field label={t('myName')} placeholder={`${t('eg')} Franciely`} value={name} onChangeText={setName} />
           <Pressable style={[s.button, (busy || !name.trim()) && s.disabled]} disabled={busy || !name.trim()} onPress={join}>
             <Text style={s.buttonText}>{t('joinGroup')}</Text>
           </Pressable>

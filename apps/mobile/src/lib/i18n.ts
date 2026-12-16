@@ -26,6 +26,11 @@ const dict = {
     errEmail: 'Confira o e-mail digitado.',
     errInvalid: 'Confira os dados informados.',
     you: 'Você',
+    eg: 'Ex.:',
+    language: 'Idioma',
+    currencyHint: 'As despesas do grupo são anotadas nesta moeda, sem conversão. Não dá para trocar depois.',
+    currencyOther: 'Outra',
+    currencyOtherLabel: 'Código da moeda (3 letras)',
     youReceive: 'Você tem a receber',
     youOwe: 'Você deve',
     lent: 'você emprestou',
@@ -110,6 +115,11 @@ const dict = {
     errEmail: 'Check the email address.',
     errInvalid: 'Check the information entered.',
     you: 'You',
+    eg: 'E.g.:',
+    language: 'Language',
+    currencyHint: "The group's expenses are recorded in this currency, with no conversion. It can't be changed later.",
+    currencyOther: 'Other',
+    currencyOtherLabel: 'Currency code (3 letters)',
     youReceive: 'You are owed',
     youOwe: 'You owe',
     lent: 'you lent',
@@ -172,5 +182,9 @@ const dict = {
 } as const;
 
 export type Key = keyof (typeof dict)['pt-BR'];
-const lang = getLocales()[0]?.languageCode === 'en' ? 'en' : 'pt-BR';
+export type Lang = 'pt-BR' | 'en';
+export const deviceLang = (): Lang => (getLocales()[0]?.languageCode === 'en' ? 'en' : 'pt-BR');
+let lang: Lang = deviceLang();
+export const getLang = (): Lang => lang;
+export const setLang = (l: Lang): void => { lang = l; };
 export const t = (k: Key): string => dict[lang][k];

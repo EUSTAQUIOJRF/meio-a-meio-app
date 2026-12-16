@@ -8,7 +8,8 @@ import { Pill } from '@/components/Pill';
 import { Screen } from '@/components/Screen';
 import { ZeroLogo } from '@/components/ZeroLogo';
 import { prettyCode } from '@/lib/invite';
-import { currencySymbol, fmt, parseAmount, todayLocal } from '@/lib/money';
+import { currencySymbol, decimalMark, fmt, parseAmount, todayLocal } from '@/lib/money';
+import { useLang } from '@/lib/lang';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 import { t, type Key } from '@/lib/i18n';
@@ -36,6 +37,7 @@ export default function GroupScreen() {
   const router = useRouter();
   const { session } = useSession();
   const s = useUi();
+  useLang();
   const { c } = useTheme();
 
   const [name, setName] = useState('');
@@ -154,12 +156,12 @@ export default function GroupScreen() {
           <View style={s.row}>
             <Text style={{ color: c.amber, fontSize: 22, fontWeight: '800' }}>{currencySymbol(currency)}</Text>
             <TextInput style={{ color: c.text, fontSize: 48, fontWeight: '700', minWidth: 120, textAlign: 'center' }}
-              placeholder="0,00" placeholderTextColor={c.muted} selectionColor={c.accent} keyboardType="decimal-pad"
+              placeholder={`0${decimalMark()}00`} placeholderTextColor={c.muted} selectionColor={c.accent} keyboardType="decimal-pad"
               value={amount} onChangeText={setAmount} autoFocus />
           </View>
           <Text style={s.hint}>{t('amountHint')}</Text>
         </View>
-        <Field label={t('description')} placeholder="Ex.: Mercado" value={desc} onChangeText={setDesc} />
+        <Field label={t('description')} placeholder={`${t('eg')} Mercado`} value={desc} onChangeText={setDesc} />
         <Text style={s.h2}>{t('paidBy')}</Text>
         <View style={s.wrap}>{members.map((x) => <Pill key={x.id} label={x.id === me?.id ? t('you') : x.display_name} on={payer === x.id} onPress={() => setPayer(x.id)} />)}</View>
         <Text style={s.h2}>{t('splitAmong')}</Text>
@@ -289,7 +291,7 @@ export default function GroupScreen() {
         <>
           <View style={s.wrap}>{members.map((m) => <View key={m.id} style={s.pill}><Text style={s.pillText}>{m.display_name}</Text></View>)}</View>
           <Text style={s.hint}>{t('addMember')}</Text>
-          <Field label={t('memberName')} placeholder="Ex.: Franciely" value={guest} onChangeText={setGuest} />
+          <Field label={t('memberName')} placeholder={`${t('eg')} Franciely`} value={guest} onChangeText={setGuest} />
           <Pressable style={[s.button, !guest.trim() && s.disabled]} disabled={!guest.trim()} onPress={addGuest}><Text style={s.buttonText}>{t('add')}</Text></Pressable>
 
           <Text style={s.h2}>{t('invite')}</Text>

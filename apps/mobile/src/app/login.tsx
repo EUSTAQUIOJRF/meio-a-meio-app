@@ -1,14 +1,17 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Field } from '@/components/Field';
+import { LanguagePills } from '@/components/LanguagePills';
 import { Screen } from '@/components/Screen';
 import { ZeroLogo } from '@/components/ZeroLogo';
+import { useLang } from '@/lib/lang';
 import { supabase } from '@/lib/supabase';
 import { t } from '@/lib/i18n';
 import { useUi } from '@/lib/theme';
 
 export default function Login() {
   const s = useUi();
+  useLang();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [sent, setSent] = useState(false);
@@ -33,6 +36,7 @@ export default function Login() {
 
   return (
     <Screen center>
+      <View style={{ alignItems: 'center' }}><LanguagePills /></View>
       <View style={{ alignItems: 'center', marginBottom: 8, gap: 6 }}>
         <ZeroLogo width={170} />
         <Text style={s.title}>{t('appName')}</Text>

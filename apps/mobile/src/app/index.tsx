@@ -2,9 +2,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { CurrencyPicker } from '@/components/CurrencyPicker';
 import { Field } from '@/components/Field';
+import { LanguagePills } from '@/components/LanguagePills';
 import { Pill } from '@/components/Pill';
 import { Screen } from '@/components/Screen';
+import { useLang } from '@/lib/lang';
+import { deviceCurrency } from '@/lib/money';
 import { supabase } from '@/lib/supabase';
 import { t } from '@/lib/i18n';
 import { useTheme, useUi } from '@/lib/theme';
@@ -14,12 +18,13 @@ type Group = { id: string; name: string; base_currency: string };
 export default function Home() {
   const router = useRouter();
   const s = useUi();
+  useLang();
   const { c, mode, setMode } = useTheme();
   const [groups, setGroups] = useState<Group[] | null>(null);
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('');
   const [me, setMe] = useState('');
-  const [currency, setCurrency] = useState('BRL');
+  const [currency, setCurrency] = useState(deviceCurrency());
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
@@ -45,10 +50,9 @@ export default function Home() {
     return (
       <Screen center>
         <Text style={s.title}>{t('newGroup')}</Text>
-        <Field label={t('groupName')} placeholder="Ex.: Casa" value={name} onChangeText={setName} />
-        <Field label={t('myName')} placeholder="Ex.: Eustáquio" value={me} onChangeText={setMe} />
-        <Field label={t('currency')} placeholder="BRL" autoCapitalize="characters" autoCorrect={false} maxLength={3}
-          value={currency} onChangeText={setCurrency} />
+        <Field label={t('groupName')} placeholder={`${t('eg')} Casa`} value={name} onChangeText={setName} />
+        <Field label={t('myName')} placeholder={`${t('eg')} Eustáquio`} value={me} onChangeText={setMe} />
+        <CurrencyPicker value={currency} onChange={setCurrency} />
         <Pressable style={[s.button, invalid && s.disabled]} disabled={invalid} onPress={create}><Text style={s.buttonText}>{t('create')}</Text></Pressable>
         <Pressable onPress={() => setCreating(false)}><Text style={s.link}>{t('back')}</Text></Pressable>
         {!!error && <Text style={s.error}>{error}</Text>}
@@ -70,6 +74,8 @@ export default function Home() {
       <Pressable style={s.button} onPress={() => setCreating(true)}><Text style={s.buttonText}>{t('newGroup')}</Text></Pressable>
       <Pressable onPress={() => router.push('/join')}><Text style={s.link}>{t('joinWithCode')}</Text></Pressable>
 
+      <Text style={s.h2}>{t('language')}</Text>
+      <LanguagePills />
       <Text style={s.h2}>{t('appearance')}</Text>
       <View style={s.wrap}>
         <Pill label={t('themeSystem')} on={mode === 'system'} onPress={() => setMode('system')} />
