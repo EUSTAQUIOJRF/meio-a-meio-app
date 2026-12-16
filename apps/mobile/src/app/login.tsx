@@ -42,7 +42,7 @@ export default function Login() {
         ) : (
           <>
             <Text style={ui.hint}>{t('codeSent')}</Text>
-            <TextInput style={ui.input} placeholder={t('code')} keyboardType="number-pad" maxLength={6}
+            <TextInput style={ui.input} placeholder={t('code')} keyboardType="number-pad" maxLength={10}
               autoComplete="one-time-code" value={code} onChangeText={setCode} />
             <Pressable style={[ui.button, busy && ui.disabled]} disabled={busy || code.trim().length < 6} onPress={verify}>
               <Text style={ui.buttonText}>{t('enter')}</Text>
