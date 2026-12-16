@@ -33,3 +33,9 @@ do $body$ begin
   perform t.fails('anon não vê prévia', $f$set role anon; select invite_preview('x')$f$, 'permission denied');
 end $body$;
 reset role;
+
+-- ===== Ping =====
+select t.logout();
+set role anon;
+do $body$ begin perform t.eq('ping responde sem login', public.ping(), 'ok'); end $body$;
+reset role;
