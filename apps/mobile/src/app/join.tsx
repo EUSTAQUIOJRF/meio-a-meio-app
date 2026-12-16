@@ -1,16 +1,19 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, SafeAreaView, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Field } from '@/components/Field';
+import { Pill } from '@/components/Pill';
+import { Screen } from '@/components/Screen';
 import { normalizeCode } from '@/lib/invite';
 import { supabase } from '@/lib/supabase';
 import { t } from '@/lib/i18n';
-import { ui } from '@/lib/ui';
+import { useUi } from '@/lib/theme';
 
 type Guest = { id: string; display_name: string };
 
 export default function Join() {
   const router = useRouter();
+  const s = useUi();
   const [code, setCode] = useState('');
   const [groupName, setGroupName] = useState('');
   const [guests, setGuests] = useState<Guest[] | null>(null); // null = ainda na etapa do código
@@ -42,50 +45,40 @@ export default function Join() {
     if (g) setName(g.display_name);
   }
 
+  const codeOk = normalizeCode(code).length >= 8;
   return (
-    <SafeAreaView style={ui.screen}>
-      <ScrollView contentContainerStyle={ui.list} keyboardShouldPersistTaps="handled">
-        <Pressable onPress={() => router.back()}><Text style={ui.link}>← {t('back')}</Text></Pressable>
-        <Text style={ui.title}>{t('joinWithCode')}</Text>
-        {guests === null ? (
-          <>
-            <Field label={t('inviteCodeLabel')} hint={t('inviteCodeHint')} placeholder="abcd-1234-abcd-1234"
-              autoCapitalize="none" autoCorrect={false} value={code} onChangeText={setCode} />
-            <Pressable style={[ui.button, (busy || normalizeCode(code).length < 8) && ui.disabled]}
-              disabled={busy || normalizeCode(code).length < 8} onPress={preview}>
-              <Text style={ui.buttonText}>{t('continue')}</Text>
-            </Pressable>
-          </>
-        ) : (
-          <>
-            <Text style={ui.h2}>{groupName}</Text>
-            {guests.length > 0 && (
-              <>
-                <Text style={ui.label}>{t('joinAs')}</Text>
-                <Text style={ui.hint}>{t('joinAsHint')}</Text>
-                <View style={ui.wrap}>
-                  {guests.map((g) => (
-                    <Pressable key={g.id} style={[ui.chip, claim === g.id && ui.chipOn]} onPress={() => pick(g)}>
-                      <Text style={[ui.chipText, claim === g.id && ui.chipTextOn]}>{g.display_name}</Text>
-                    </Pressable>
-                  ))}
-                  <Pressable style={[ui.chip, claim === null && ui.chipOn]} onPress={() => pick(null)}>
-                    <Text style={[ui.chipText, claim === null && ui.chipTextOn]}>{t('imNew')}</Text>
-                  </Pressable>
-                </View>
-              </>
-            )}
-            <Field label={t('myName')} placeholder="Ex.: Franciely" value={name} onChangeText={setName} />
-            <Pressable style={[ui.button, (busy || !name.trim()) && ui.disabled]} disabled={busy || !name.trim()} onPress={join}>
-              <Text style={ui.buttonText}>{t('joinGroup')}</Text>
-            </Pressable>
-            <Pressable onPress={() => { setGuests(null); setClaim(null); setError(''); }}>
-              <Text style={ui.link}>{t('back')}</Text>
-            </Pressable>
-          </>
-        )}
-        {!!error && <Text style={ui.error}>{error}</Text>}
-      </ScrollView>
-    </SafeAreaView>
+    <Screen>
+      <Pressable onPress={() => router.back()}><Text style={[s.link, { textAlign: 'left' }]}>← {t('back')}</Text></Pressable>
+      <Text style={s.title}>{t('joinWithCode')}</Text>
+      {guests === null ? (
+        <>
+          <Field label={t('inviteCodeLabel')} hint={t('inviteCodeHint')} placeholder="abcd-1234-abcd-1234"
+            autoCapitalize="none" autoCorrect={false} value={code} onChangeText={setCode} />
+          <Pressable style={[s.button, (busy || !codeOk) && s.disabled]} disabled={busy || !codeOk} onPress={preview}>
+            <Text style={s.buttonText}>{t('continue')}</Text>
+          </Pressable>
+        </>
+      ) : (
+        <>
+          <Text style={s.h1}>{groupName}</Text>
+          {guests.length > 0 && (
+            <>
+              <Text style={s.label}>{t('joinAs')}</Text>
+              <Text style={s.hint}>{t('joinAsHint')}</Text>
+              <View style={s.wrap}>
+                {guests.map((g) => <Pill key={g.id} label={g.display_name} on={claim === g.id} onPress={() => pick(g)} />)}
+                <Pill label={t('imNew')} on={claim === null} onPress={() => pick(null)} />
+              </View>
+            </>
+          )}
+          <Field label={t('myName')} placeholder="Ex.: Franciely" value={name} onChangeText={setName} />
+          <Pressable style={[s.button, (busy || !name.trim()) && s.disabled]} disabled={busy || !name.trim()} onPress={join}>
+            <Text style={s.buttonText}>{t('joinGroup')}</Text>
+          </Pressable>
+          <Pressable onPress={() => { setGuests(null); setClaim(null); setError(''); }}><Text style={s.link}>{t('back')}</Text></Pressable>
+        </>
+      )}
+      {!!error && <Text style={s.error}>{error}</Text>}
+    </Screen>
   );
 }
