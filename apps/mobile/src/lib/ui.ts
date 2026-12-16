@@ -31,5 +31,6 @@ export const ui = StyleSheet.create({
   inputRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 10, backgroundColor: '#fff' },
   inputBare: { flex: 1, padding: 12, fontSize: 16, color: '#0F172A' },
   prefix: { paddingLeft: 12, fontSize: 16, fontWeight: '600', color: '#0F766E' },
+  code: { fontSize: 22, fontWeight: '800', color: '#0F766E', letterSpacing: 1, textAlign: 'center', marginBottom: 8 },
   cardSub: { color: '#64748B', marginTop: 2 },
 });

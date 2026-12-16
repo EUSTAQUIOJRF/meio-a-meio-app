@@ -1,9 +1,10 @@
 import { apportion, simplifyDebts } from '@zeroazero/core';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, SafeAreaView, ScrollView, Text, View } from 'react-native';
+import { Pressable, SafeAreaView, ScrollView, Share, Text, View } from 'react-native';
 import { Field } from '@/components/Field';
 import { currencySymbol, fmt, parseAmount, todayLocal } from '@/lib/money';
+import { prettyCode } from '@/lib/invite';
 import { supabase } from '@/lib/supabase';
 import { t, type Key } from '@/lib/i18n';
 import { ui } from '@/lib/ui';
@@ -31,6 +32,7 @@ export default function GroupScreen() {
   const [error, setError] = useState('');
   const [adding, setAdding] = useState(false);
   const [guest, setGuest] = useState('');
+  const [inviteCode, setInviteCode] = useState('');
   // formulário de despesa
   const [desc, setDesc] = useState('');
   const [amount, setAmount] = useState('');
@@ -88,6 +90,17 @@ export default function GroupScreen() {
     const { error: e } = await supabase.rpc('add_guest_member', { p_group: id, p_name: guest.trim() });
     if (e) { setError(t(errorKey(e.message))); return; }
     setGuest(''); load();
+  }
+
+  async function makeInvite() {
+    setError('');
+    const { data, error: e } = await supabase.rpc('create_invite', { p_group: id });
+    if (e) { setError(t(errorKey(e.message))); return; }
+    setInviteCode(data);
+  }
+
+  async function shareInvite() {
+    try { await Share.share({ message: `${t('inviteMsg')} ${prettyCode(inviteCode)}` }); } catch { /* usuário cancelou */ }
   }
 
   async function settle(from: string, to: string, amountMinor: number) {
@@ -190,6 +203,20 @@ export default function GroupScreen() {
             <Text style={ui.buttonText}>{t('add')}</Text>
           </Pressable>
         </View>
+
+        <Text style={ui.h2}>{t('invite')}</Text>
+        {!inviteCode ? (
+          <>
+            <Text style={ui.hint}>{t('inviteHelp')}</Text>
+            <Pressable style={ui.button} onPress={makeInvite}><Text style={ui.buttonText}>{t('invite')}</Text></Pressable>
+          </>
+        ) : (
+          <View style={ui.card}>
+            <Text selectable style={ui.code}>{prettyCode(inviteCode)}</Text>
+            <Text style={ui.hint}>{t('inviteValid')}</Text>
+            <Pressable style={[ui.button, { marginTop: 10 }]} onPress={shareInvite}><Text style={ui.buttonText}>{t('inviteShare')}</Text></Pressable>
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );

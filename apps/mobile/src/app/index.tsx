@@ -69,6 +69,7 @@ export default function Home() {
         )}
         {!!error && <Text style={ui.error}>{error}</Text>}
         <Pressable style={ui.button} onPress={() => setCreating(true)}><Text style={ui.buttonText}>{t('newGroup')}</Text></Pressable>
+        <Pressable onPress={() => router.push('/join')}><Text style={ui.link}>{t('joinWithCode')}</Text></Pressable>
         <Pressable onPress={() => supabase.auth.signOut()}><Text style={ui.link}>{t('signOut')}</Text></Pressable>
       </View>
     </SafeAreaView>
