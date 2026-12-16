@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
-import { FlatList, Pressable, SafeAreaView, Text, TextInput, View } from 'react-native';
+import { FlatList, Pressable, SafeAreaView, Text, View } from 'react-native';
+import { Field } from '@/components/Field';
 import { supabase } from '@/lib/supabase';
 import { t } from '@/lib/i18n';
 import { ui } from '@/lib/ui';
@@ -38,9 +39,9 @@ export default function Home() {
       <SafeAreaView style={ui.screen}>
         <View style={ui.body}>
           <Text style={ui.title}>{t('newGroup')}</Text>
-          <TextInput style={ui.input} placeholder={t('groupName')} value={name} onChangeText={setName} />
-          <TextInput style={ui.input} placeholder={t('myName')} value={me} onChangeText={setMe} />
-          <TextInput style={ui.input} placeholder={t('currency')} autoCapitalize="characters" maxLength={3}
+          <Field label={t('groupName')} placeholder="Ex.: Casa" value={name} onChangeText={setName} />
+          <Field label={t('myName')} placeholder="Ex.: Eustáquio" value={me} onChangeText={setMe} />
+          <Field label={t('currency')} placeholder="BRL" autoCapitalize="characters" autoCorrect={false} maxLength={3}
             value={currency} onChangeText={setCurrency} />
           <Pressable style={[ui.button, (!name.trim() || !me.trim() || currency.length !== 3) && ui.disabled]}
             disabled={!name.trim() || !me.trim() || currency.length !== 3} onPress={create}>

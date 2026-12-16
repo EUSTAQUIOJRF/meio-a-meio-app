@@ -26,5 +26,10 @@ export const ui = StyleSheet.create({
   celebrate: { alignSelf: 'stretch', backgroundColor: '#0F766E', borderRadius: 16, paddingVertical: 28, paddingHorizontal: 16, alignItems: 'center', gap: 4 },
   celebrateTitle: { color: '#fff', fontSize: 34, fontWeight: '800', textAlign: 'center' },
   celebrateSub: { color: '#FCD34D', fontSize: 26, fontWeight: '800', textAlign: 'center' },
+  field: { gap: 6 },
+  label: { fontSize: 14, fontWeight: '600', color: '#0F172A' },
+  inputRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 10, backgroundColor: '#fff' },
+  inputBare: { flex: 1, padding: 12, fontSize: 16, color: '#0F172A' },
+  prefix: { paddingLeft: 12, fontSize: 16, fontWeight: '600', color: '#0F766E' },
   cardSub: { color: '#64748B', marginTop: 2 },
 });

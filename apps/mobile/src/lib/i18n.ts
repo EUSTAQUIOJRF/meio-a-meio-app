@@ -4,6 +4,9 @@ const dict = {
   'pt-BR': {
     appName: '0a0',
     email: 'Seu e-mail',
+    emailHint: 'Digite um e-mail válido, por exemplo nome@email.com. Vamos enviar um código para ele.',
+    codeHint: 'Digite os números do código que enviamos para o seu e-mail.',
+    amountHint: 'Digite só o valor, por exemplo 25,90.',
     sendCode: 'Enviar código',
     code: 'Código do e-mail',
     enter: 'Entrar',
@@ -53,6 +56,9 @@ const dict = {
   en: {
     appName: '0a0',
     email: 'Your email',
+    emailHint: 'Enter a valid email, for example name@email.com. We will send a code to it.',
+    codeHint: 'Enter the numbers from the code we sent to your email.',
+    amountHint: 'Enter just the amount, for example 25.90.',
     sendCode: 'Send code',
     code: 'Code from the email',
     enter: 'Sign in',

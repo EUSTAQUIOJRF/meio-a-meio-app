@@ -1,8 +1,9 @@
 import { apportion, simplifyDebts } from '@zeroazero/core';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, SafeAreaView, ScrollView, Text, TextInput, View } from 'react-native';
-import { fmt, parseAmount, todayLocal } from '@/lib/money';
+import { Pressable, SafeAreaView, ScrollView, Text, View } from 'react-native';
+import { Field } from '@/components/Field';
+import { currencySymbol, fmt, parseAmount, todayLocal } from '@/lib/money';
 import { supabase } from '@/lib/supabase';
 import { t, type Key } from '@/lib/i18n';
 import { ui } from '@/lib/ui';
@@ -105,9 +106,9 @@ export default function GroupScreen() {
       <SafeAreaView style={ui.screen}>
         <ScrollView contentContainerStyle={ui.list}>
           <Text style={ui.title}>{t('newExpense')}</Text>
-          <TextInput style={ui.input} placeholder={t('description')} value={desc} onChangeText={setDesc} />
-          <TextInput style={ui.input} placeholder={`${t('amount')} (${currency})`} keyboardType="decimal-pad"
-            value={amount} onChangeText={setAmount} />
+          <Field label={t('description')} placeholder="Ex.: Mercado" value={desc} onChangeText={setDesc} />
+          <Field label={`${t('amount')} (${currency})`} hint={t('amountHint')} prefix={currencySymbol(currency)}
+            placeholder="0,00" keyboardType="decimal-pad" value={amount} onChangeText={setAmount} />
           <Text style={ui.h2}>{t('paidBy')}</Text>
           <View style={ui.wrap}>
             {members.map((x) => (
@@ -181,8 +182,10 @@ export default function GroupScreen() {
           {members.map((x) => <View key={x.id} style={ui.chip}><Text style={ui.chipText}>{x.display_name}</Text></View>)}
         </View>
         <Text style={ui.hint}>{t('addMember')}</Text>
-        <View style={ui.row}>
-          <TextInput style={[ui.input, { flex: 1 }]} placeholder={t('memberName')} value={guest} onChangeText={setGuest} />
+        <View style={[ui.row, { alignItems: 'flex-end' }]}>
+          <View style={{ flex: 1 }}>
+            <Field label={t('memberName')} placeholder="Ex.: Franciely" value={guest} onChangeText={setGuest} />
+          </View>
           <Pressable style={[ui.button, !guest.trim() && ui.disabled]} disabled={!guest.trim()} onPress={addGuest}>
             <Text style={ui.buttonText}>{t('add')}</Text>
           </Pressable>

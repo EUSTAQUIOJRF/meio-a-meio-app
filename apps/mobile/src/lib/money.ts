@@ -7,6 +7,12 @@ export function fmt(minor: number, currency: string): string {
   return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(minor / 100);
 }
 
+/** Símbolo da moeda para mostrar junto do campo de valor (R$, US$, €...). */
+export function currencySymbol(currency: string): string {
+  const part = new Intl.NumberFormat(locale, { style: 'currency', currency }).formatToParts(0).find((p) => p.type === 'currency');
+  return part?.value ?? currency;
+}
+
 /** "12,50", "1.234,50", "12.50" → centavos. Retorna null se não for um número válido. */
 export function parseAmount(text: string): number | null {
   let s = text.trim().replace(/\s/g, '');

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Pressable, SafeAreaView, Text, TextInput, View } from 'react-native';
+import { Pressable, SafeAreaView, Text, View } from 'react-native';
+import { Field } from '@/components/Field';
 import { supabase } from '@/lib/supabase';
 import { t } from '@/lib/i18n';
 import { ui } from '@/lib/ui';
@@ -33,8 +34,8 @@ export default function Login() {
         <Text style={ui.title}>{t('appName')}</Text>
         {!sent ? (
           <>
-            <TextInput style={ui.input} placeholder={t('email')} autoCapitalize="none" autoComplete="email"
-              keyboardType="email-address" value={email} onChangeText={setEmail} />
+            <Field label={t('email')} hint={t('emailHint')} placeholder="nome@email.com" autoCapitalize="none"
+              autoCorrect={false} autoComplete="email" keyboardType="email-address" value={email} onChangeText={setEmail} />
             <Pressable style={[ui.button, busy && ui.disabled]} disabled={busy || !email.includes('@')} onPress={send}>
               <Text style={ui.buttonText}>{t('sendCode')}</Text>
             </Pressable>
@@ -42,7 +43,7 @@ export default function Login() {
         ) : (
           <>
             <Text style={ui.hint}>{t('codeSent')}</Text>
-            <TextInput style={ui.input} placeholder={t('code')} keyboardType="number-pad" maxLength={10}
+            <Field label={t('code')} hint={t('codeHint')} placeholder="123456" keyboardType="number-pad" maxLength={10}
               autoComplete="one-time-code" value={code} onChangeText={setCode} />
             <Pressable style={[ui.button, busy && ui.disabled]} disabled={busy || code.trim().length < 6} onPress={verify}>
               <Text style={ui.buttonText}>{t('enter')}</Text>
