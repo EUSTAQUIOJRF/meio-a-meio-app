@@ -1,5 +1,5 @@
 {
-  "name": "@meioameio/core",
+  "name": "@zeroazero/core",
   "version": "0.1.0",
   "private": true,
   "description": "Regras financeiras: dinheiro em centavos, divisão, saldo e parcelas. TypeScript puro, sem dependência de tela ou banco.",

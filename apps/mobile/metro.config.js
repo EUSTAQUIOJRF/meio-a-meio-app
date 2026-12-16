@@ -5,5 +5,5 @@ const path = require('path');
 const root = path.resolve(__dirname, '../..');
 const config = getDefaultConfig(__dirname);
 config.watchFolders = [path.join(root, 'packages/core')];
-config.resolver.extraNodeModules = { '@meioameio/core': path.join(root, 'packages/core/src') };
+config.resolver.extraNodeModules = { '@zeroazero/core': path.join(root, 'packages/core/src') };
 module.exports = config;
