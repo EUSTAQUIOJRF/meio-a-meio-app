@@ -25,6 +25,7 @@ type Expense = {
   expense_shares: Share_[];
 };
 type Category = { id: string; name: string };
+type Settlement = { id: string; from_member: string; to_member: string; amount_base_minor: number; settled_on: string };
 type Balance = { member_id: string; net_minor: number };
 type Tab = 'expenses' | 'balances' | 'members';
 
@@ -56,6 +57,11 @@ export default function GroupScreen() {
   const [guest, setGuest] = useState('');
   const [inviteCode, setInviteCode] = useState('');
   const [categories, setCategories] = useState<Category[]>([]);
+  const [settlements, setSettlements] = useState<Settlement[]>([]);
+  const [settling, setSettling] = useState(false);
+  const [undoId, setUndoId] = useState<string | null>(null);
+  const [catEdit, setCatEdit] = useState<{ id: string | null; name: string } | null>(null);
+  const [catDel, setCatDel] = useState<string | null>(null);
   // telas de despesa
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<Expense | null>(null);
@@ -64,7 +70,7 @@ export default function GroupScreen() {
   const [usage, setUsage] = useState<{ used_today: number; daily_limit: number | null } | null>(null);
 
   const load = useCallback(async () => {
-    const [g, m, e, b, cats] = await Promise.all([
+    const [g, m, e, b, cats, st] = await Promise.all([
       supabase.from('groups').select('name,base_currency').eq('id', id).single(),
       supabase.from('group_members').select('id,display_name,user_id').eq('group_id', id).order('seq'),
       supabase.from('expenses')
@@ -72,10 +78,12 @@ export default function GroupScreen() {
         .eq('group_id', id).is('deleted_at', null).order('spent_on', { ascending: false }).order('created_at', { ascending: false }),
       supabase.rpc('get_balances', { p_group: id }),
       supabase.from('categories').select('id,name').eq('group_id', id),
+      supabase.from('settlements').select('id,from_member,to_member,amount_base_minor,settled_on').eq('group_id', id).is('deleted_at', null).order('settled_on', { ascending: false }).order('created_at', { ascending: false }),
     ]);
-    if (g.error || m.error || e.error || b.error || cats.error) { setError(t('errGeneric')); return; }
+    if (g.error || m.error || e.error || b.error || cats.error || st.error) { setError(t('errGeneric')); return; }
     setName(g.data.name); setCurrency(g.data.base_currency);
     setMembers(m.data ?? []); setExpenses((e.data as unknown as Expense[]) ?? []); setBalances(b.data ?? []);
+    setSettlements((st.data as unknown as Settlement[]) ?? []);
     const order = ['groceries', 'home', 'transport', 'food', 'leisure', 'health', 'travel', 'other'];
     setCategories((cats.data ?? []).slice().sort((x, y) => (order.indexOf(x.name) + 99) % 99 - (order.indexOf(y.name) + 99) % 99));
     setDetail((cur) => (cur ? ((e.data as unknown as Expense[]) ?? []).find((x) => x.id === cur.id) ?? null : null));
@@ -141,10 +149,39 @@ export default function GroupScreen() {
   }
 
   async function settle(from: string, to: string, amountMinor: number) {
+    if (settling) return;
+    setSettling(true); setError('');
     const { error: e } = await supabase.rpc('create_settlement', {
       p_group: id, p_from: from, p_to: to, p_amount_minor: amountMinor,
       p_currency: currency, p_rate: 1, p_amount_base_minor: amountMinor, p_settled_on: todayLocal(),
     });
+    if (e) setError(t(errorKey(e.message))); else await load();
+    setSettling(false);
+  }
+
+  async function undoSettlement(sid: string) {
+    setUndoId(null);
+    const { error: e } = await supabase.rpc('delete_settlement', { p_id: sid });
+    if (e) setError(t(errorKey(e.message))); else load();
+  }
+
+  function catError(message: string): string {
+    if (message.startsWith('INVALID:duplicate')) return t('errCatDup');
+    if (message.startsWith('INVALID:name')) return t('errCatName');
+    return t(errorKey(message));
+  }
+
+  /** Cria (ou renomeia, com `cid`) uma categoria. Devolve o id ou null. */
+  async function saveCategory(name: string, cid: string | null): Promise<string | null> {
+    const { data, error: e } = await supabase.rpc('save_category', { p_group: id, p_id: cid, p_name: name });
+    if (e) { setError(catError(e.message)); return null; }
+    await load();
+    return data as string;
+  }
+
+  async function removeCategory(cid: string) {
+    setCatDel(null);
+    const { error: e } = await supabase.rpc('delete_category', { p_id: cid });
     if (e) setError(t(errorKey(e.message))); else load();
   }
 
@@ -159,7 +196,7 @@ export default function GroupScreen() {
       <ExpenseForm key={editing?.id ?? 'new'} title={editing ? t('editExpense') : t('newExpense')} members={members} me={me}
         currency={currency} categories={categories} initial={initial}
         usageNote={!editing && usage && usage.daily_limit !== null ? `${t('usageToday')}: ${usage.used_today} ${t('usageOf')} ${usage.daily_limit} ${t('usageFree')}` : undefined}
-        onSubmit={submitExpense} onCancel={() => { setAdding(false); setEditing(null); setError(''); }} />
+        onCreateCategory={(n) => saveCategory(n, null)} onSubmit={submitExpense} onCancel={() => { setAdding(false); setEditing(null); setError(''); }} />
     );
   }
 
@@ -220,10 +257,27 @@ export default function GroupScreen() {
     return { label: t('notInvolved'), value: 0, style: s.hint };
   }
 
+  const navItem = (key: Tab | 'groups', icon: keyof typeof Ionicons.glyphMap, label: string) => {
+    const on = key === tab;
+    return (
+      <Pressable key={key} style={{ flex: 1, alignItems: 'center', gap: 2, paddingVertical: 6 }}
+        onPress={() => (key === 'groups' ? router.back() : (setError(''), setTab(key)))}>
+        <Ionicons name={icon} size={22} color={on ? c.accent : c.muted} />
+        <Text style={{ fontSize: 11, fontWeight: on ? '800' : '600', color: on ? c.accent : c.muted }}>{label}</Text>
+      </Pressable>
+    );
+  };
   const fab = (
-    <Pressable style={s.fab} onPress={openForm} accessibilityLabel={t('newExpense')}>
-      <Ionicons name="add" size={32} color={c.onAccent} />
-    </Pressable>
+    <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: c.surface, borderTopWidth: 1, borderColor: c.border, paddingHorizontal: 8, paddingTop: 4 }}>
+      {navItem('expenses', 'receipt-outline', t('expenses'))}
+      {navItem('balances', 'swap-horizontal-outline', t('balances'))}
+      <Pressable onPress={openForm} accessibilityLabel={t('newExpense')}
+        style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center', marginTop: -26, marginHorizontal: 6, borderWidth: 4, borderColor: c.bg }}>
+        <Ionicons name="add" size={32} color={c.onAccent} />
+      </Pressable>
+      {navItem('members', 'people-outline', t('members'))}
+      {navItem('groups', 'albums-outline', t('navGroups'))}
+    </View>
   );
 
   return (
@@ -256,11 +310,6 @@ export default function GroupScreen() {
         </View>
       ) : null}
 
-      <View style={s.wrap}>
-        <Pill label={t('expenses')} on={tab === 'expenses'} onPress={() => setTab('expenses')} />
-        <Pill label={t('balances')} on={tab === 'balances'} onPress={() => setTab('balances')} />
-        <Pill label={t('members')} on={tab === 'members'} onPress={() => setTab('members')} />
-      </View>
       {!!error && <Text style={s.error}>{error}</Text>}
 
       {tab === 'expenses' && (
@@ -307,6 +356,34 @@ export default function GroupScreen() {
             </View>
           ))}
           {debts.length === 0 && <Text style={s.hint}>{`${t('nobodyOwes')} ${name}.`}</Text>}
+          {!!error && <Text style={s.error}>{error}</Text>}
+          {settlements.length > 0 && (
+            <>
+              <Text style={s.h2}>{t('history')}</Text>
+              {settlements.map((x) => (
+                <View key={x.id} style={[s.card, { gap: 8 }]}>
+                  <View style={s.between}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={s.cardTitle}>{`${nameOf(x.from_member)} ${t('paidTo')} ${nameOf(x.to_member)}`}</Text>
+                      <Text style={s.cardSub}>{formatDate(x.settled_on)}</Text>
+                    </View>
+                    <Text style={s.cardTitle}>{fmt(Number(x.amount_base_minor), currency)}</Text>
+                  </View>
+                  {undoId === x.id ? (
+                    <View style={{ gap: 8 }}>
+                      <Text style={s.hint}>{t('confirmUndo')}</Text>
+                      <View style={s.row}>
+                        <Pressable style={[s.pill, { borderColor: c.neg }]} onPress={() => undoSettlement(x.id)}><Text style={[s.pillText, { color: c.neg }]}>{t('yesUndo')}</Text></Pressable>
+                        <Pill label={t('cancel')} onPress={() => setUndoId(null)} />
+                      </View>
+                    </View>
+                  ) : (
+                    <Pressable onPress={() => setUndoId(x.id)}><Text style={[s.link, { color: c.neg }]}>{t('undo')}</Text></Pressable>
+                  )}
+                </View>
+              ))}
+            </>
+          )}
           <View style={{ height: 80 }} />
         </>
       )}
@@ -317,6 +394,57 @@ export default function GroupScreen() {
           <Text style={s.hint}>{t('addMember')}</Text>
           <Field label={t('memberName')} placeholder={`${t('eg')} Franciely`} value={guest} onChangeText={setGuest} />
           <Pressable style={[s.button, !guest.trim() && s.disabled]} disabled={!guest.trim()} onPress={addGuest}><Text style={s.buttonText}>{t('add')}</Text></Pressable>
+
+          <Text style={s.h2}>{t('catSection')}</Text>
+          {categories.map((cat) => {
+            const ui = categoryUi(cat.name);
+            const editingThis = catEdit?.id === cat.id;
+            return (
+              <View key={cat.id} style={[s.card, { gap: 8 }]}>
+                {editingThis && catEdit ? (
+                  <>
+                    <Field label={t('catName')} value={catEdit.name} onChangeText={(v) => setCatEdit({ id: cat.id, name: v })} autoFocus />
+                    <View style={s.row}>
+                      <Pill amber label={t('save')} onPress={async () => { if (await saveCategory(catEdit.name, cat.id)) setCatEdit(null); }} />
+                      <Pill label={t('cancel')} onPress={() => setCatEdit(null)} />
+                    </View>
+                  </>
+                ) : (
+                  <View style={s.between}>
+                    <View style={[s.row, { flex: 1 }]}>
+                      <View style={s.tile}><Ionicons name={ui.icon} size={20} color={c.accent} /></View>
+                      <Text style={s.cardTitle}>{ui.label}</Text>
+                    </View>
+                    <View style={s.row}>
+                      <Pressable hitSlop={10} onPress={() => { setError(''); setCatEdit({ id: cat.id, name: ui.label }); }}><Ionicons name="create-outline" size={22} color={c.accent} /></Pressable>
+                      <Pressable hitSlop={10} onPress={() => setCatDel(cat.id)}><Ionicons name="trash-outline" size={22} color={c.neg} /></Pressable>
+                    </View>
+                  </View>
+                )}
+                {catDel === cat.id && (
+                  <View style={{ gap: 8 }}>
+                    <Text style={s.hint}>{t('catDeleteHint')}</Text>
+                    <View style={s.row}>
+                      <Pressable style={[s.pill, { borderColor: c.neg }]} onPress={() => removeCategory(cat.id)}><Text style={[s.pillText, { color: c.neg }]}>{t('yesDelete')}</Text></Pressable>
+                      <Pill label={t('cancel')} onPress={() => setCatDel(null)} />
+                    </View>
+                  </View>
+                )}
+              </View>
+            );
+          })}
+          {catEdit?.id === null ? (
+            <View style={s.card}>
+              <Field label={t('catName')} value={catEdit.name} onChangeText={(v) => setCatEdit({ id: null, name: v })} autoFocus />
+              <View style={s.row}>
+                <Pill amber label={t('add')} onPress={async () => { if (await saveCategory(catEdit.name, null)) setCatEdit(null); }} />
+                <Pill label={t('cancel')} onPress={() => setCatEdit(null)} />
+              </View>
+            </View>
+          ) : (
+            <Pressable onPress={() => { setError(''); setCatEdit({ id: null, name: '' }); }}><Text style={s.link}>{`+ ${t('catNew')}`}</Text></Pressable>
+          )}
+          {!!error && <Text style={s.error}>{error}</Text>}
 
           <Text style={s.h2}>{t('invite')}</Text>
           {!inviteCode ? (

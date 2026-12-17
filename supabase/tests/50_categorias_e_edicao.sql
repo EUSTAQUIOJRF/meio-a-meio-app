@@ -59,3 +59,33 @@ begin
     format($f$select _seed_categories(%L)$f$, current_setting('t.cg')), 'permission denied');
 end $body$;
 select t.logout();
+
+-- ===== 0009: criar / renomear / apagar categoria =====
+select t.login('00000000-0000-0000-0000-00000000000a');
+do $body$
+declare g uuid; c uuid; m1 uuid; cnt int; msg text;
+begin
+  g := create_group('Cat9', 'BRL', 'Ana');
+  c := save_category(g, null, 'Pets');
+  perform t.eq('categoria nova = 9', (select count(*) from categories where group_id = g)::int, 9);
+  perform save_category(g, c, 'Animais');
+  perform t.eq('renomeou', (select name from categories where id = c), 'Animais');
+  begin perform save_category(g, null, 'animais'); msg := 'aceitou'; exception when others then msg := sqlerrm; end;
+  perform t.eq('duplicada barrada', msg, 'INVALID:duplicate');
+  begin perform save_category(g, null, '   '); msg := 'aceitou'; exception when others then msg := sqlerrm; end;
+  perform t.eq('vazia barrada', msg, 'INVALID:name');
+  select id into m1 from group_members where group_id = g limit 1;
+  perform create_expense(g, m1, 'Racao', 'BRL', 1, c, '', jsonb_build_array(jsonb_build_object(
+        'amount_minor',1000,'amount_base_minor',1000,'spent_on',current_date,
+        'shares', jsonb_build_array(jsonb_build_object('member_id',m1,'share_base_minor',1000)))));
+  perform delete_category(c);
+  perform t.eq('despesa ficou sem categoria', (select category_id from expenses where group_id = g and description = 'Racao') is null, true);
+end $body$;
+select t.login('00000000-0000-0000-0000-00000000000b');
+do $body$
+declare g uuid; msg text;
+begin
+  select id into g from groups where name = 'Cat9';
+  begin perform save_category(g, null, 'Invasor'); msg := 'aceitou'; exception when others then msg := sqlerrm; end;
+  perform t.eq('estranho nao cria categoria', msg, 'NOT_MEMBER');
+end $body$;

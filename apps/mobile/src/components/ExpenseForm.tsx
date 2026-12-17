@@ -31,6 +31,8 @@ type Props = {
   usageNote?: string;
   /** Devolve '' se deu certo ou o texto do erro. */
   onSubmit: (d: ExpenseDraft) => Promise<string>;
+  /** Cria uma categoria e devolve o id, ou null (e mostra o erro). */
+  onCreateCategory?: (name: string) => Promise<string | null>;
   onCancel: () => void;
 };
 
@@ -47,7 +49,7 @@ function percentOf(text: string): number | null {
   return /^\d+(\.\d{1,2})?$/.test(s) ? parseFloat(s) : null;
 }
 
-export function ExpenseForm({ title, members, me, currency, categories, initial, usageNote, onSubmit, onCancel }: Props) {
+export function ExpenseForm({ title, members, me, currency, categories, initial, usageNote, onSubmit, onCreateCategory, onCancel }: Props) {
   const s = useUi();
   const { c } = useTheme();
 
@@ -93,6 +95,26 @@ export function ExpenseForm({ title, members, me, currency, categories, initial,
     if (v.some((x) => x === null)) return { ok: false, error: t('errSplitInvalid') };
     const r = splitExact(total, v as number[]);
     return r.ok ? { ok: true, shares: r.shares } : { ok: false, error: t('errSplitExact') };
+  }
+
+  /** Com 2 pessoas, o outro percentual se completa sozinho; com 3 ou mais é manual. */
+  function setPercent(i: number, v: string) {
+    setPercents((cur) => {
+      const next = cur.map((x, j) => (j === i ? v : x));
+      if (members.length === 2) {
+        const p = percentOf(v);
+        const other = 1 - i;
+        next[other] = p === null || p > 100 ? '' : String(Math.round((100 - p) * 100) / 100).replace('.', decimalMark());
+      }
+      return next;
+    });
+  }
+
+  const [newCat, setNewCat] = useState<string | null>(null);
+  async function addCategory() {
+    if (!onCreateCategory || newCat === null) return;
+    const id = await onCreateCategory(newCat);
+    if (id) { setCategoryId(id); setNewCat(null); }
   }
 
   function switchMode(next: Mode) {
@@ -161,6 +183,18 @@ export function ExpenseForm({ title, members, me, currency, categories, initial,
         })}
       </View>
 
+      {!!onCreateCategory && (newCat === null ? (
+        <Pressable onPress={() => setNewCat('')}><Text style={s.link}>{`+ ${t('catNew')}`}</Text></Pressable>
+      ) : (
+        <View style={s.card}>
+          <Field label={t('catName')} value={newCat} onChangeText={setNewCat} autoFocus />
+          <View style={s.row}>
+            <Pill amber label={t('add')} onPress={addCategory} />
+            <Pill label={t('cancel')} onPress={() => setNewCat(null)} />
+          </View>
+        </View>
+      ))}
+
       <Field label={t('date')} hint={t('dateHint')} value={dateText} onChangeText={setDateText} keyboardType="numbers-and-punctuation" placeholder={formatDate(todayLocal())} />
       <View style={s.wrap}>
         <Pill label={t('dateToday')} onPress={() => setDateText(formatDate(todayLocal()))} />
@@ -196,7 +230,7 @@ export function ExpenseForm({ title, members, me, currency, categories, initial,
               <View style={[s.row, { gap: 4 }]}>
                 <TextInput style={{ color: c.text, fontSize: 16, minWidth: 64, textAlign: 'right', borderBottomWidth: 1, borderColor: c.border }}
                   keyboardType="decimal-pad" placeholder="0" placeholderTextColor={c.muted} selectionColor={c.accent}
-                  value={percents[i]} onChangeText={(v) => setPercents((cur) => cur.map((x, j) => (j === i ? v : x)))} />
+                  value={percents[i]} onChangeText={(v) => setPercent(i, v)} />
                 <Text style={s.hint}>%</Text>
               </View>
             </View>
