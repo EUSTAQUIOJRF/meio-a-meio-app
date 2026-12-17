@@ -11,7 +11,8 @@ function locale(): string {
 
 /** Moeda do aparelho (ex.: EUR na Itália), ou BRL se ele não informar. */
 export function deviceCurrency(): string {
-  return getLocales()[0]?.currencyCode ?? 'BRL';
+  const code = getLocales()[0]?.currencyCode ?? '';
+  return /^[A-Z]{3}$/.test(code) ? code : 'BRL';
 }
 
 export const decimalMark = (): string => (getLang() === 'pt-BR' ? ',' : '.');

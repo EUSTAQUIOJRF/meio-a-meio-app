@@ -11,9 +11,9 @@ export const palettes = {
     pos: '#4ADE80', neg: '#FB923C', tile: '#12302B', symbol: '#5EEAD4', symbolOpacity: 0.22,
   },
   light: {
-    bg: '#F1F6F5', surface: '#FFFFFF', border: '#DCE8E5', text: '#0B1F1C', muted: '#5B706B',
-    accent: '#0F766E', onAccent: '#FFFFFF', amber: '#FCD34D', onAmber: '#3B2A00',
-    pos: '#0F8A5F', neg: '#C2410C', tile: '#E3F3F0', symbol: '#0F766E', symbolOpacity: 0.2,
+    bg: '#F4F8F7', surface: '#FFFFFF', border: '#B9CCC8', text: '#04120F', muted: '#35504A',
+    accent: '#0B5E57', onAccent: '#FFFFFF', amber: '#FCD34D', onAmber: '#3B2A00',
+    pos: '#0B6B45', neg: '#B03A0A', tile: '#DDF0EC', symbol: '#0F766E', symbolOpacity: 0.11,
   },
 } as const;
 export type Palette = { [K in keyof (typeof palettes)['dark']]: (typeof palettes)['dark'][K] extends number ? number : string };

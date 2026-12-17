@@ -36,6 +36,9 @@ export default function Home() {
 
   async function create() {
     setError('');
+    if (!name.trim()) { setError(t('errNeedName')); return; }
+    if (!me.trim()) { setError(t('errNeedMe')); return; }
+    if (!/^[A-Za-z]{3}$/.test(currency.trim())) { setError(t('errNeedCurrency')); return; }
     const { error: e } = await supabase.rpc('create_group', {
       p_name: name.trim(), p_base_currency: currency.trim().toUpperCase(), p_my_name: me.trim(),
     });
@@ -44,8 +47,6 @@ export default function Home() {
     load();
   }
 
-  const invalid = !name.trim() || !me.trim() || currency.length !== 3;
-
   if (creating)
     return (
       <Screen center>
@@ -53,9 +54,9 @@ export default function Home() {
         <Field label={t('groupName')} placeholder={`${t('eg')} Casa`} value={name} onChangeText={setName} />
         <Field label={t('myName')} placeholder={`${t('eg')} Eustáquio`} value={me} onChangeText={setMe} />
         <CurrencyPicker value={currency} onChange={setCurrency} />
-        <Pressable style={[s.button, invalid && s.disabled]} disabled={invalid} onPress={create}><Text style={s.buttonText}>{t('create')}</Text></Pressable>
-        <Pressable onPress={() => setCreating(false)}><Text style={s.link}>{t('back')}</Text></Pressable>
+        <Pressable style={s.button} onPress={create}><Text style={s.buttonText}>{t('create')}</Text></Pressable>
         {!!error && <Text style={s.error}>{error}</Text>}
+        <Pressable onPress={() => { setCreating(false); setError(''); }}><Text style={s.link}>{t('back')}</Text></Pressable>
       </Screen>
     );
 
