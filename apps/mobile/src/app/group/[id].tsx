@@ -1,14 +1,16 @@
-import { apportion, simplifyDebts } from '@zeroazero/core';
+import { simplifyDebts } from '@zeroazero/core';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, Share, Text, TextInput, View } from 'react-native';
+import { ExpenseForm, type ExpenseDraft } from '@/components/ExpenseForm';
 import { Field } from '@/components/Field';
 import { Pill } from '@/components/Pill';
 import { Screen } from '@/components/Screen';
 import { ZeroLogo } from '@/components/ZeroLogo';
+import { categoryUi } from '@/lib/categories';
 import { prettyCode } from '@/lib/invite';
-import { currencySymbol, decimalMark, fmt, parseAmount, todayLocal } from '@/lib/money';
+import { fmt, formatDate, todayLocal } from '@/lib/money';
 import { useLang } from '@/lib/lang';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
@@ -19,8 +21,10 @@ type Member = { id: string; display_name: string; user_id: string | null };
 type Share_ = { member_id: string; share_base_minor: number };
 type Expense = {
   id: string; description: string; amount_minor: number; amount_base_minor: number;
-  paid_by: string; spent_on: string; expense_shares: Share_[];
+  paid_by: string; spent_on: string; category_id: string | null; notes: string; version: number;
+  expense_shares: Share_[];
 };
+type Category = { id: string; name: string };
 type Balance = { member_id: string; net_minor: number };
 type Tab = 'expenses' | 'balances' | 'members';
 
@@ -29,6 +33,7 @@ function errorKey(message: string): Key {
   if (message.startsWith('PREMIUM_REQUIRED')) return 'errPremium';
   if (message.startsWith('INVALID')) return 'errInvalid';
   if (message.startsWith('NOT_FOUND')) return 'errNotFound';
+  if (message.startsWith('CONFLICT')) return 'errConflict';
   return 'errGeneric';
 }
 
@@ -50,26 +55,30 @@ export default function GroupScreen() {
   const [query, setQuery] = useState('');
   const [guest, setGuest] = useState('');
   const [inviteCode, setInviteCode] = useState('');
-  // formulário de despesa
+  const [categories, setCategories] = useState<Category[]>([]);
+  // telas de despesa
   const [adding, setAdding] = useState(false);
-  const [desc, setDesc] = useState('');
-  const [amount, setAmount] = useState('');
-  const [payer, setPayer] = useState('');
-  const [among, setAmong] = useState<string[]>([]);
+  const [editing, setEditing] = useState<Expense | null>(null);
+  const [detail, setDetail] = useState<Expense | null>(null);
+  const [confirmDel, setConfirmDel] = useState(false);
   const [usage, setUsage] = useState<{ used_today: number; daily_limit: number | null } | null>(null);
 
   const load = useCallback(async () => {
-    const [g, m, e, b] = await Promise.all([
+    const [g, m, e, b, cats] = await Promise.all([
       supabase.from('groups').select('name,base_currency').eq('id', id).single(),
       supabase.from('group_members').select('id,display_name,user_id').eq('group_id', id).order('seq'),
       supabase.from('expenses')
-        .select('id,description,amount_minor,amount_base_minor,paid_by,spent_on,expense_shares(member_id,share_base_minor)')
+        .select('id,description,amount_minor,amount_base_minor,paid_by,spent_on,category_id,notes,version,expense_shares(member_id,share_base_minor)')
         .eq('group_id', id).is('deleted_at', null).order('spent_on', { ascending: false }).order('created_at', { ascending: false }),
       supabase.rpc('get_balances', { p_group: id }),
+      supabase.from('categories').select('id,name').eq('group_id', id),
     ]);
-    if (g.error || m.error || e.error || b.error) { setError(t('errGeneric')); return; }
+    if (g.error || m.error || e.error || b.error || cats.error) { setError(t('errGeneric')); return; }
     setName(g.data.name); setCurrency(g.data.base_currency);
     setMembers(m.data ?? []); setExpenses((e.data as unknown as Expense[]) ?? []); setBalances(b.data ?? []);
+    const order = ['groceries', 'home', 'transport', 'food', 'leisure', 'health', 'travel', 'other'];
+    setCategories((cats.data ?? []).slice().sort((x, y) => (order.indexOf(x.name) + 99) % 99 - (order.indexOf(y.name) + 99) % 99));
+    setDetail((cur) => (cur ? ((e.data as unknown as Expense[]) ?? []).find((x) => x.id === cur.id) ?? null : null));
   }, [id]);
   useEffect(() => { load(); }, [load]);
 
@@ -80,35 +89,37 @@ export default function GroupScreen() {
   const myNet = me ? net[me.id] ?? 0 : 0;
 
   async function openForm() {
-    setError(''); setDesc(''); setAmount('');
-    setPayer(me?.id ?? members[0]?.id ?? ''); setAmong(members.map((x) => x.id));
+    setError('');
     setAdding(true);
     const { data } = await supabase.rpc('my_usage');
     if (data) setUsage(data);
   }
 
-  async function saveExpense() {
-    setError('');
-    const total = parseAmount(amount);
-    if (total === null) { setError(t('errAmount')); return; }
-    if (among.length === 0) { setError(t('errPickPeople')); return; }
-    // mantém a ordem de entrada dos membros: é ela que decide quem recebe o centavo que sobra
-    const ordered = members.filter((x) => among.includes(x.id));
-    const parts = apportion(total, ordered.map(() => 1));
-    const { error: e } = await supabase.rpc('create_expense', {
-      p_group: id, p_paid_by: payer, p_description: desc.trim(), p_currency: currency, p_rate: 1,
-      p_category: null, p_notes: '',
-      p_rows: [{
-        amount_minor: total, amount_base_minor: total, spent_on: todayLocal(),
-        shares: ordered.map((x, i) => ({ member_id: x.id, share_base_minor: parts[i] })),
-      }],
-    });
-    if (e) { setError(t(errorKey(e.message))); return; }
-    setAdding(false); setTab('expenses'); load();
+  async function submitExpense(d: ExpenseDraft): Promise<string> {
+    const row = {
+      amount_minor: d.amountMinor, amount_base_minor: d.amountMinor, spent_on: d.spentOn,
+      shares: d.shares,
+    };
+    const { error: e } = editing
+      ? await supabase.rpc('update_expense', {
+          p_id: editing.id, p_expected_version: editing.version, p_paid_by: d.paidBy, p_description: d.description,
+          p_currency: currency, p_rate: 1, p_category: d.categoryId, p_notes: editing.notes ?? '', p_row: row,
+        })
+      : await supabase.rpc('create_expense', {
+          p_group: id, p_paid_by: d.paidBy, p_description: d.description, p_currency: currency, p_rate: 1,
+          p_category: d.categoryId, p_notes: '', p_rows: [row],
+        });
+    if (e) {
+      if (e.message.startsWith('CONFLICT')) { setEditing(null); load(); }
+      return t(errorKey(e.message));
+    }
+    setAdding(false); setEditing(null); setTab('expenses'); load();
+    return '';
   }
 
   async function removeExpense(eid: string) {
     const { error: e } = await supabase.rpc('delete_expense', { p_id: eid });
+    setConfirmDel(false); setDetail(null);
     if (e) setError(t(errorKey(e.message))); else load();
   }
 
@@ -137,48 +148,60 @@ export default function GroupScreen() {
     if (e) setError(t(errorKey(e.message))); else load();
   }
 
-  const toggle = (mid: string) => setAmong((cur) => (cur.includes(mid) ? cur.filter((x) => x !== mid) : [...cur, mid]));
+  // ---------- nova despesa / editar ----------
+  if (adding || editing) {
+    const initial: ExpenseDraft | undefined = editing ? {
+      description: editing.description, amountMinor: Number(editing.amount_base_minor), paidBy: editing.paid_by,
+      categoryId: editing.category_id, spentOn: editing.spent_on,
+      shares: editing.expense_shares.map((x) => ({ member_id: x.member_id, share_base_minor: Number(x.share_base_minor) })),
+    } : undefined;
+    return (
+      <ExpenseForm key={editing?.id ?? 'new'} title={editing ? t('editExpense') : t('newExpense')} members={members} me={me}
+        currency={currency} categories={categories} initial={initial}
+        usageNote={!editing && usage && usage.daily_limit !== null ? `${t('usageToday')}: ${usage.used_today} ${t('usageOf')} ${usage.daily_limit} ${t('usageFree')}` : undefined}
+        onSubmit={submitExpense} onCancel={() => { setAdding(false); setEditing(null); setError(''); }} />
+    );
+  }
 
-  // ---------- nova despesa ----------
-  if (adding) {
-    const total = parseAmount(amount);
-    const ordered = members.filter((x) => among.includes(x.id));
-    const preview = total !== null && ordered.length > 0 ? apportion(total, ordered.map(() => 1)) : null;
+  // ---------- detalhe da despesa ----------
+  if (detail) {
+    const cat = categoryUi(categories.find((x) => x.id === detail.category_id)?.name);
+    const parts = members.map((m) => ({ m, v: Number(detail.expense_shares.find((x) => x.member_id === m.id)?.share_base_minor ?? 0) })).filter((x) => x.v > 0);
     return (
       <Screen>
         <View style={s.between}>
-          <Pressable onPress={() => { setAdding(false); setError(''); }} hitSlop={12}><Ionicons name="close" size={26} color={c.text} /></Pressable>
-          <Text style={s.cardTitle}>{t('newExpense')}</Text>
-          <View style={{ width: 26 }} />
+          <Pressable onPress={() => { setDetail(null); setConfirmDel(false); }} hitSlop={12}><Ionicons name="arrow-back" size={24} color={c.text} /></Pressable>
+          <Text style={s.cardTitle}>{t('details')}</Text>
+          <View style={{ width: 24 }} />
         </View>
-        <View style={{ alignItems: 'center', marginTop: 20 }}>
-          <Text style={s.hint}>{`${t('amountLabel')} (${currency})`}</Text>
-          <View style={s.row}>
-            <Text style={{ color: c.amber, fontSize: 22, fontWeight: '800' }}>{currencySymbol(currency)}</Text>
-            <TextInput style={{ color: c.text, fontSize: 48, fontWeight: '700', minWidth: 120, textAlign: 'center' }}
-              placeholder={`0${decimalMark()}00`} placeholderTextColor={c.muted} selectionColor={c.accent} keyboardType="decimal-pad"
-              value={amount} onChangeText={setAmount} autoFocus />
+        <View style={s.row}>
+          <View style={[s.tile, { width: 52, height: 52, borderRadius: 16 }]}><Ionicons name={cat.icon} size={26} color={c.accent} /></View>
+          <View style={{ flex: 1 }}>
+            <Text style={s.h1}>{detail.description}</Text>
+            {!!cat.label && <Text style={s.hint}>{cat.label}</Text>}
           </View>
-          <Text style={s.hint}>{t('amountHint')}</Text>
         </View>
-        <Field label={t('description')} placeholder={`${t('eg')} Mercado`} value={desc} onChangeText={setDesc} />
-        <Text style={s.h2}>{t('paidBy')}</Text>
-        <View style={s.wrap}>{members.map((x) => <Pill key={x.id} label={x.id === me?.id ? t('you') : x.display_name} on={payer === x.id} onPress={() => setPayer(x.id)} />)}</View>
-        <Text style={s.h2}>{t('splitAmong')}</Text>
-        {members.map((x) => {
-          const on = among.includes(x.id);
-          const k = ordered.findIndex((o) => o.id === x.id);
-          return (
-            <Pressable key={x.id} style={[s.card, s.between]} onPress={() => toggle(x.id)}>
-              <View style={s.row}><Ionicons name={on ? 'checkbox' : 'square-outline'} size={22} color={on ? c.accent : c.muted} /><Text style={s.text}>{x.id === me?.id ? t('you') : x.display_name}</Text></View>
-              <Text style={s.text}>{preview && on && k >= 0 ? fmt(preview[k] ?? 0, currency) : ''}</Text>
-            </Pressable>
-          );
-        })}
+        <Text style={{ fontSize: 36, fontWeight: '800', color: c.text }}>{fmt(Number(detail.amount_minor), currency)}</Text>
+        <Text style={s.hint}>{`${nameOf(detail.paid_by)} · ${t('paidOn')} ${formatDate(detail.spent_on)}`}</Text>
+        <Text style={s.h2}>{t('whoPays')}</Text>
+        {parts.map(({ m, v }) => (
+          <View key={m.id} style={[s.card, s.between]}>
+            <Text style={s.text}>{m.id === me?.id ? t('you') : m.display_name}</Text>
+            <Text style={s.cardTitle}>{fmt(v, currency)}</Text>
+          </View>
+        ))}
         {!!error && <Text style={s.error}>{error}</Text>}
-        <Pressable style={[s.button, !desc.trim() && s.disabled]} disabled={!desc.trim()} onPress={saveExpense}><Text style={s.buttonText}>{t('save')}</Text></Pressable>
-        {usage && usage.daily_limit !== null && (
-          <Text style={[s.hint, { textAlign: 'center' }]}>{`${t('usageToday')}: ${usage.used_today} ${t('usageOf')} ${usage.daily_limit} ${t('usageFree')}`}</Text>
+        <Pressable style={s.button} onPress={() => { setError(''); setEditing(detail); }}><Text style={s.buttonText}>{t('edit')}</Text></Pressable>
+        {!confirmDel ? (
+          <Pressable onPress={() => setConfirmDel(true)}><Text style={[s.link, { color: c.neg }]}>{t('remove')}</Text></Pressable>
+        ) : (
+          <View style={[s.card, { borderColor: c.neg, gap: 10 }]}>
+            <Text style={s.cardTitle}>{t('confirmDelete')}</Text>
+            <View style={s.row}>
+              <Pressable style={[s.pill, { borderColor: c.neg }]} onPress={() => removeExpense(detail.id)}><Text style={[s.pillText, { color: c.neg }]}>{t('yesDelete')}</Text></Pressable>
+              <Pill label={t('cancel')} onPress={() => setConfirmDel(false)} />
+            </View>
+          </View>
         )}
       </Screen>
     );
@@ -249,19 +272,20 @@ export default function GroupScreen() {
           {shown.length === 0 && <Text style={s.hint}>{t('noExpenses')}</Text>}
           {shown.map((x) => {
             const ef = effect(x);
+            const cat = categoryUi(categories.find((k) => k.id === x.category_id)?.name);
             return (
-              <View key={x.id} style={[s.card, s.row]}>
-                <View style={s.tile}><Ionicons name="receipt-outline" size={20} color={c.accent} /></View>
+              <Pressable key={x.id} style={[s.card, s.row]} onPress={() => { setError(''); setConfirmDel(false); setDetail(x); }}>
+                <View style={s.tile}><Ionicons name={cat.icon} size={20} color={c.accent} /></View>
                 <View style={{ flex: 1 }}>
                   <Text style={s.cardTitle}>{x.description}</Text>
-                  <Text style={s.cardSub}>{`${x.spent_on.slice(8, 10)}/${x.spent_on.slice(5, 7)} · ${nameOf(x.paid_by)} · ${fmt(Number(x.amount_minor), currency)}`}</Text>
+                  <Text style={s.cardSub}>{`${formatDate(x.spent_on).slice(0, 5)} · ${nameOf(x.paid_by)} · ${fmt(Number(x.amount_minor), currency)}`}</Text>
                 </View>
                 <View style={{ alignItems: 'flex-end' }}>
                   <Text style={[s.hint, { fontSize: 11 }]}>{ef.label}</Text>
                   {ef.value > 0 && <Text style={ef.style}>{fmt(ef.value, currency)}</Text>}
                 </View>
-                <Pressable onPress={() => removeExpense(x.id)} hitSlop={10}><Ionicons name="close" size={18} color={c.muted} /></Pressable>
-              </View>
+                <Ionicons name="chevron-forward" size={18} color={c.muted} />
+              </Pressable>
             );
           })}
           <View style={{ height: 80 }} />

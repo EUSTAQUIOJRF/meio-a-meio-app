@@ -68,3 +68,41 @@ export function todayLocal(): string {
   const p = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
+
+const pad2 = (n: number): string => String(n).padStart(2, '0');
+
+/** AAAA-MM-DD → dd/mm/aaaa (pt) ou mm/dd/yyyy (en). */
+export function formatDate(iso: string): string {
+  const [y, m, d] = iso.split('-');
+  return getLang() === 'pt-BR' ? `${d}/${m}/${y}` : `${m}/${d}/${y}`;
+}
+
+/** Lê dd/mm/aaaa (pt) ou mm/dd/yyyy (en) e devolve AAAA-MM-DD, ou null se não existir. */
+export function parseDate(text: string): string | null {
+  const m = /^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})$/.exec(text.trim());
+  if (!m) return null;
+  const pt = getLang() === 'pt-BR';
+  const day = Number(pt ? m[1] : m[2]);
+  const month = Number(pt ? m[2] : m[1]);
+  const year = Number(m[3]);
+  const d = new Date(year, month - 1, day);
+  if (d.getFullYear() !== year || d.getMonth() !== month - 1 || d.getDate() !== day) return null;
+  return `${year}-${pad2(month)}-${pad2(day)}`;
+}
+
+/** Soma `n` dias a uma data AAAA-MM-DD. */
+export function shiftDays(iso: string, n: number): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  const x = new Date(y!, m! - 1, d! + n);
+  return `${x.getFullYear()}-${pad2(x.getMonth() + 1)}-${pad2(x.getDate())}`;
+}
+
+/** Centavos → texto para campo de digitação, com a vírgula ou ponto do idioma. */
+export function minorToInput(minor: number): string {
+  return (minor / 100).toFixed(2).replace('.', decimalMark());
+}
+
+/** Campo vazio vale 0; texto inválido devolve null. */
+export function parseAmountOrZero(text: string): number | null {
+  return text.trim() === '' ? 0 : parseAmount(text);
+}
