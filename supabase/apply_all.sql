@@ -546,7 +546,7 @@ grant execute on function public.ping() to anon, authenticated;
 -- ===== 0008_categorias.sql =====
 -- Categorias padrão. O nome guardado é uma chave estável (groceries, home...) que o app traduz;
 -- um nome fora dessa lista (categoria personalizada, no futuro) aparece como está.
-create function public._seed_categories(p_group uuid) returns void
+create or replace function public._seed_categories(p_group uuid) returns void
 language sql security definer set search_path = public as $$
   insert into categories(group_id, name)
   select p_group, k from unnest(array['groceries','home','transport','food','leisure','health','travel','other']) k
