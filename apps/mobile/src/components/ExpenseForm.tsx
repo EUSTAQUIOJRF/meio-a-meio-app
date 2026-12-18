@@ -1,9 +1,9 @@
-import { apportion, splitExact, splitPercent } from '@zeroazero/core';
+import { apportion, convertScaled, installmentDates, parseRate, rateFromScaled, splitExact, splitPercent } from '@zeroazero/core';
 import { Ionicons } from '@expo/vector-icons';
-import { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { categoryUi } from '@/lib/categories';
-import { EmojiPicker } from './EmojiPicker';
+import { fetchRate } from '@/lib/fx';
 import { t } from '@/lib/i18n';
 import {
   currencySymbol, decimalMark, fmt, formatDate, minorToInput, parseAmount, parseAmountOrZero, parseDate,
@@ -16,10 +16,17 @@ import { Screen } from './Screen';
 
 export type FormMember = { id: string; display_name: string; user_id: string | null };
 export type FormCategory = { id: string; name: string; emoji?: string | null };
+export type DraftRow = { amount_minor: number; amount_base_minor: number; spent_on: string; shares: { member_id: string; share_base_minor: number }[] };
 export type ExpenseDraft = {
-  description: string; notes: string; amountMinor: number; paidBy: string; categoryId: string | null; spentOn: string;
-  shares: { member_id: string; share_base_minor: number }[];
+  description: string; notes: string; paidBy: string; categoryId: string | null;
+  currency: string; rate: number; rows: DraftRow[];
 };
+/** Despesa existente, para editar: `amountMinor` na moeda dela, `baseMinor` e `shares` na moeda do grupo. */
+export type FormInitial = {
+  description: string; notes: string; amountMinor: number; baseMinor: number; currency: string; rate: number;
+  paidBy: string; categoryId: string | null; spentOn: string; shares: { member_id: string; share_base_minor: number }[];
+};
+const COMMON_CUR = ['USD', 'EUR', 'GBP', 'ARS', 'CLP', 'MXN', 'CAD', 'AUD', 'CHF', 'JPY'];
 type Mode = 'equal' | 'percent' | 'exact' | 'full';
 
 type Props = {
@@ -28,7 +35,8 @@ type Props = {
   me?: FormMember;
   currency: string;
   categories: FormCategory[];
-  initial?: ExpenseDraft;
+  initial?: FormInitial;
+  premium: boolean;
   usageNote?: string;
   /** Devolve '' se deu certo ou o texto do erro. */
   onSubmit: (d: ExpenseDraft) => Promise<string>;
@@ -50,7 +58,7 @@ function percentOf(text: string): number | null {
   return /^\d+(\.\d{1,2})?$/.test(s) ? parseFloat(s) : null;
 }
 
-export function ExpenseForm({ title, members, me, currency, categories, initial, usageNote, onSubmit, onCreateCategory, onCancel }: Props) {
+export function ExpenseForm({ title, members, me, currency, categories, initial, premium, usageNote, onSubmit, onCreateCategory, onCancel }: Props) {
   const s = useUi();
   const { c } = useTheme();
 
@@ -58,7 +66,7 @@ export function ExpenseForm({ title, members, me, currency, categories, initial,
   const initShares = initial ? Object.fromEntries(initial.shares.map((x) => [x.member_id, x.share_base_minor])) : {};
   const positives = members.filter((m) => (initShares[m.id] ?? 0) > 0).map((m) => m.id);
   const wasEqual = !!initial && positives.length > 0 &&
-    JSON.stringify(apportion(initial.amountMinor, positives.map(() => 1))) ===
+    JSON.stringify(apportion(initial.baseMinor, positives.map(() => 1))) ===
       JSON.stringify(members.filter((m) => positives.includes(m.id)).map((m) => initShares[m.id]));
 
   const [desc, setDesc] = useState(initial?.description ?? '');
@@ -71,9 +79,43 @@ export function ExpenseForm({ title, members, me, currency, categories, initial,
   const [among, setAmong] = useState<string[]>(initial && positives.length ? positives : members.map((m) => m.id));
   const [percents, setPercents] = useState<string[]>(() => equalPercents(members.length));
   const [exacts, setExacts] = useState<string[]>(() =>
-    members.map((m) => (initial && (initShares[m.id] ?? 0) > 0 ? minorToInput(initShares[m.id] ?? 0) : '')));
+    initial && positives.length
+      ? (() => { const parts = apportion(initial.amountMinor, positives.map((id) => initShares[id] ?? 0)); let k = 0; return members.map((m) => (positives.includes(m.id) ? minorToInput(parts[k++] ?? 0) : '')); })()
+      : members.map(() => ''));
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [curCode, setCurCode] = useState(initial?.currency ?? currency);
+  const [useOther, setUseOther] = useState(!!initial && initial.currency !== currency && !COMMON_CUR.includes(initial.currency));
+  const [rateText, setRateText] = useState(initial && initial.currency !== currency ? String(initial.rate).replace('.', decimalMark()) : '');
+  const [rateNote, setRateNote] = useState('');
+  const [rateBusy, setRateBusy] = useState(false);
+  const rateManual = useRef(!!initial && initial.currency !== currency);
+  const [installOn, setInstallOn] = useState(false);
+  const [installText, setInstallText] = useState('2');
+  const foreign = curCode !== currency;
+
+  // Busca a cotação do dia quando a moeda ou a data mudam (a menos que a pessoa tenha digitado a sua).
+  useEffect(() => {
+    if (!foreign) { setRateText(''); setRateNote(''); return; }
+    const iso = parseDate(dateText);
+    if (!iso || rateManual.current || !/^[A-Z]{3}$/.test(curCode)) return;
+    let alive = true;
+    setRateBusy(true); setRateNote('');
+    fetchRate(curCode, currency, iso).then((r) => {
+      if (!alive) return;
+      setRateBusy(false);
+      if (r) { setRateText(String(Math.round(r.rate * 1e6) / 1e6).replace('.', decimalMark())); setRateNote(r.source); }
+      else setRateNote('FAIL');
+    });
+    return () => { alive = false; };
+  }, [curCode, dateText, foreign, currency]);
+
+  function pickCurrency(code: string, other = false) {
+    if (code !== currency && !premium) { setError(t('errPremium')); return; }
+    setError('');
+    rateManual.current = false; setRateNote('');
+    setUseOther(other); setCurCode(code); if (code === currency) setInstallOn((v) => v);
+  }
 
   const total = parseAmount(amount);
   const ordered = members.filter((m) => among.includes(m.id));
@@ -120,10 +162,10 @@ export function ExpenseForm({ title, members, me, currency, categories, initial,
   }
 
   const [newCat, setNewCat] = useState<string | null>(null);
-  const [newEmoji, setNewEmoji] = useState('🏷️');
+  const [newEmoji, setNewEmoji] = useState('');
   async function addCategory() {
     if (!onCreateCategory || newCat === null) return;
-    const id = await onCreateCategory(newCat, newEmoji);
+    const id = await onCreateCategory(newCat, newEmoji.trim());
     if (id) { setCategoryId(id); setNewCat(null); }
   }
 
@@ -136,17 +178,45 @@ export function ExpenseForm({ title, members, me, currency, categories, initial,
     setError('');
   }
 
+  /** Monta as linhas (uma por parcela): valor na moeda da despesa, valor convertido e partes na moeda do grupo. */
+  function buildRows(): { ok: true; rows: DraftRow[]; rate: number } | { ok: false; error: string } {
+    if (total === null) return { ok: false, error: t('errAmount') };
+    const iso = parseDate(dateText);
+    if (!iso) return { ok: false, error: t('errDate') };
+    const r = computeShares();
+    if (!r.ok) return r;
+    let scaled = 1_000_000;
+    if (foreign) {
+      if (!/^[A-Z]{3}$/.test(curCode)) return { ok: false, error: t('errInvalid') };
+      const p = parseRate(rateText);
+      if (p === null) return { ok: false, error: t('errRate') };
+      scaled = p;
+    }
+    const n = installOn && !initial ? Number(installText) : 1;
+    if (!Number.isInteger(n) || n < 1 || n > 60 || (installOn && n < 2)) return { ok: false, error: t('errInstallments') };
+    const amounts = apportion(total, Array.from({ length: n }, () => 1));
+    const dates = installmentDates(iso, n);
+    const rows: DraftRow[] = [];
+    for (let i = 0; i < n; i++) {
+      const a = amounts[i] ?? 0;
+      const base = foreign ? convertScaled(a, scaled) : a;
+      if (a <= 0 || base <= 0) return { ok: false, error: t('errAmount') };
+      const parts = apportion(base, r.shares);
+      rows.push({
+        amount_minor: a, amount_base_minor: base, spent_on: dates[i] ?? iso,
+        shares: members.map((m, k) => ({ member_id: m.id, share_base_minor: parts[k] ?? 0 })).filter((x) => x.share_base_minor > 0),
+      });
+    }
+    return { ok: true, rows, rate: rateFromScaled(scaled) };
+  }
+
   async function submit() {
     setError('');
-    if (total === null) { setError(t('errAmount')); return; }
     if (!desc.trim()) { setError(t('errNeedDesc')); return; }
-    const iso = parseDate(dateText);
-    if (!iso) { setError(t('errDate')); return; }
-    const r = computeShares();
-    if (!r.ok) { setError(r.error); return; }
-    const shares = members.map((m, i) => ({ member_id: m.id, share_base_minor: r.shares[i] ?? 0 })).filter((x) => x.share_base_minor > 0);
+    const b = buildRows();
+    if (!b.ok) { setError(b.error); return; }
     setBusy(true);
-    const err = await onSubmit({ description: desc.trim(), notes: notes.trim(), amountMinor: total, paidBy: payer, categoryId, spentOn: iso, shares });
+    const err = await onSubmit({ description: desc.trim(), notes: notes.trim(), paidBy: payer, categoryId, currency: curCode, rate: b.rate, rows: b.rows });
     setBusy(false);
     if (err) setError(err);
   }
@@ -167,15 +237,37 @@ export function ExpenseForm({ title, members, me, currency, categories, initial,
       </View>
 
       <View style={{ alignItems: 'center', marginTop: 16 }}>
-        <Text style={s.hint}>{`${t('amountLabel')} (${currency})`}</Text>
+        <Text style={s.hint}>{`${t('amountLabel')} (${curCode || '…'})`}</Text>
         <View style={s.row}>
-          <Text style={{ color: c.amber, fontSize: 22, fontWeight: '800' }}>{currencySymbol(currency)}</Text>
+          <Text style={{ color: c.amber, fontSize: 22, fontWeight: '800' }}>{currencySymbol(curCode || currency)}</Text>
           <TextInput style={{ color: c.text, fontSize: 48, fontWeight: '700', minWidth: 120, textAlign: 'center' }}
             placeholder={`0${decimalMark()}00`} placeholderTextColor={c.muted} selectionColor={c.accent}
             keyboardType="decimal-pad" value={amount} onChangeText={setAmount} autoFocus={!initial} />
         </View>
         <Text style={s.hint}>{t('amountHint')}</Text>
       </View>
+
+      <Text style={s.label}>{t('expenseCurrency')}</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, alignItems: 'center' }}>
+        {Array.from(new Set([currency, ...COMMON_CUR])).map((code) => (
+          <Pill key={code} label={code !== currency && !premium ? `🔒 ${code}` : code} on={!useOther && curCode === code} onPress={() => pickCurrency(code)} />
+        ))}
+        <Pill label={!premium ? `🔒 ${t('currencyOther')}` : t('currencyOther')} on={useOther} onPress={() => { if (!premium) { setError(t('errPremium')); return; } setUseOther(true); setCurCode(''); rateManual.current = false; }} />
+      </ScrollView>
+      {useOther && (
+        <Field label={t('currencyOtherLabel')} placeholder="EUR" autoCapitalize="characters" autoCorrect={false} maxLength={3}
+          value={curCode} onChangeText={(v) => { rateManual.current = false; setCurCode(v.toUpperCase().replace(/[^A-Z]/g, '')); }} />
+      )}
+      {foreign && (
+        <View style={s.card}>
+          <Field label={`${t('rate')} (1 ${curCode || '?'} = ? ${currency})`} hint={t('rateHint')} keyboardType="decimal-pad"
+            value={rateText} onChangeText={(v) => { rateManual.current = true; setRateText(v); }} />
+          {rateBusy && <Text style={s.hint}>{t('rateFetching')}</Text>}
+          {rateNote === 'FAIL' && <Text style={s.error}>{t('rateFail')}</Text>}
+          {!!rateNote && rateNote !== 'FAIL' && <Text style={s.hint}>{`${t('rateSource')}: ${rateNote}`}</Text>}
+          {(() => { const b = buildRows(); return b.ok ? <Text style={s.text}>{`${fmt(total ?? 0, curCode)} ${t('equalsTo')} ${fmt(b.rows.reduce((a, x) => a + x.amount_base_minor, 0), currency)}`}</Text> : null; })()}
+        </View>
+      )}
 
       <Field label={t('description')} placeholder={`${t('eg')} Mercado`} value={desc} onChangeText={setDesc} />
 
@@ -200,8 +292,7 @@ export function ExpenseForm({ title, members, me, currency, categories, initial,
       ) : (
         <View style={s.card}>
           <Field label={t('catName')} value={newCat} onChangeText={setNewCat} autoFocus />
-          <Text style={s.label}>{t('pickEmoji')}</Text>
-          <EmojiPicker value={newEmoji} onChange={setNewEmoji} />
+          <Field label={t('emojiField')} hint={t('emojiHint')} placeholder="🏷️" maxLength={8} value={newEmoji} onChangeText={setNewEmoji} />
           <View style={s.row}>
             <Pill amber label={t('add')} onPress={addCategory} />
             <Pill label={t('cancel')} onPress={() => setNewCat(null)} />
@@ -214,6 +305,22 @@ export function ExpenseForm({ title, members, me, currency, categories, initial,
         <Pill label={t('dateToday')} onPress={() => setDateText(formatDate(todayLocal()))} />
         <Pill label={t('dateYesterday')} onPress={() => setDateText(formatDate(shiftDays(todayLocal(), -1)))} />
       </View>
+
+      {!initial && (
+        <>
+          <View style={s.wrap}>
+            <Pill label={!premium ? `🔒 ${t('installments')}` : t('installments')} on={installOn}
+              onPress={() => { if (!premium) { setError(t('errPremium')); return; } setError(''); setInstallOn((v) => !v); }} />
+          </View>
+          {installOn && (
+            <View style={s.card}>
+              <Field label={t('installmentsCount')} hint={t('installmentsHint')} keyboardType="number-pad" maxLength={2} value={installText} onChangeText={(v) => setInstallText(v.replace(/[^0-9]/g, ''))} />
+              {(() => { const b = buildRows(); return b.ok && b.rows.length > 1
+                ? <Text style={s.text}>{`${b.rows.length}x ${fmt(b.rows[0]?.amount_minor ?? 0, curCode)} · ${formatDate(b.rows[0]?.spent_on ?? '')} → ${formatDate(b.rows[b.rows.length - 1]?.spent_on ?? '')}`}</Text> : null; })()}
+            </View>
+          )}
+        </>
+      )}
 
       <Text style={s.h2}>{t('paidBy')}</Text>
       <View style={s.wrap}>{members.map((m) => <Pill key={m.id} label={who(m)} on={payer === m.id} onPress={() => setPayer(m.id)} />)}</View>
@@ -233,7 +340,7 @@ export function ExpenseForm({ title, members, me, currency, categories, initial,
         return (
           <Pressable key={m.id} style={[s.card, s.between]} onPress={() => setAmong((cur) => (on ? cur.filter((x) => x !== m.id) : [...cur, m.id]))}>
             <View style={s.row}><Ionicons name={on ? 'checkbox' : 'square-outline'} size={22} color={on ? c.accent : c.muted} /><Text style={s.text}>{who(m)}</Text></View>
-            <Text style={s.text}>{preview && on && k >= 0 ? fmt(preview[k] ?? 0, currency) : ''}</Text>
+            <Text style={s.text}>{preview && on && k >= 0 ? fmt(preview[k] ?? 0, curCode || currency) : ''}</Text>
           </Pressable>
         );
       })}
@@ -261,7 +368,7 @@ export function ExpenseForm({ title, members, me, currency, categories, initial,
             <View key={m.id} style={[s.card, s.between]}>
               <Text style={s.text}>{who(m)}</Text>
               <View style={[s.row, { gap: 4 }]}>
-                <Text style={s.hint}>{currencySymbol(currency)}</Text>
+                <Text style={s.hint}>{currencySymbol(curCode || currency)}</Text>
                 <TextInput style={{ color: c.text, fontSize: 16, minWidth: 80, textAlign: 'right', borderBottomWidth: 1, borderColor: c.border }}
                   keyboardType="decimal-pad" placeholder={`0${decimalMark()}00`} placeholderTextColor={c.muted} selectionColor={c.accent}
                   value={exacts[i]} onChangeText={(v) => setExacts((cur) => cur.map((x, j) => (j === i ? v : x)))} />
@@ -270,22 +377,23 @@ export function ExpenseForm({ title, members, me, currency, categories, initial,
           ))}
           {total !== null && (
             <Text style={eDiff === 0 ? s.pos : s.neg}>
-              {eDiff === 0 ? `${t('percentSum')}: ${fmt(eSum, currency)}` : eDiff > 0 ? `${t('remaining')}: ${fmt(eDiff, currency)}` : `${t('over')}: ${fmt(-eDiff, currency)}`}
+              {eDiff === 0 ? `${t('percentSum')}: ${fmt(eSum, curCode || currency)}` : eDiff > 0 ? `${t('remaining')}: ${fmt(eDiff, curCode || currency)}` : `${t('over')}: ${fmt(-eDiff, curCode || currency)}`}
             </Text>
           )}
         </>
       )}
 
       {(() => {
-        if (total === null) return null;
-        const r = computeShares();
-        if (!r.ok) return null;
-        const owes = members.map((m, i) => ({ m, v: r.shares[i] ?? 0 })).filter((x) => x.v > 0 && x.m.id !== payer);
+        const b = buildRows();
+        if (!b.ok) return null;
+        const first = b.rows[0];
+        const owes = (first?.shares ?? []).map((x) => ({ m: members.find((mm) => mm.id === x.member_id), v: x.share_base_minor })).filter((x) => x.m && x.v > 0 && x.m.id !== payer);
         return (
           <View style={[s.card, { borderColor: c.accent }]}>
             {owes.length === 0
               ? <Text style={s.text}>{t('nobodyOwesPreview')}</Text>
-              : owes.map(({ m, v }) => <Text key={m.id} style={s.text}>{`→ ${who(m)} ${t('stayOwing')} ${fmt(v, currency)}`}</Text>)}
+              : owes.map(({ m, v }) => <Text key={m!.id} style={s.text}>{`→ ${who(m!)} ${t('stayOwing')} ${fmt(v, currency)}`}</Text>)}
+            {b.rows.length > 1 && <Text style={s.hint}>{`(${t('installmentOf')} 1/${b.rows.length})`}</Text>}
           </View>
         );
       })()}

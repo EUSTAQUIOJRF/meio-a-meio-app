@@ -11,8 +11,6 @@ const KNOWN: Record<string, { emoji: string; label: Key }> = {
   other: { emoji: '📦', label: 'catOther' },
 };
 
-export const EMOJI_CHOICES = ['🏷️', '🐶', '🎁', '👕', '💡', '📚', '💊', '🎬', '⛽', '💰', '🧴', '👶', '🍺', '🏋️', '🔧', '📱'];
-
 export type CategoryLike = { name: string; emoji?: string | null };
 
 /** O banco guarda uma chave estável (groceries...) ou um nome próprio; aqui vira emoji + nome no idioma do app. */

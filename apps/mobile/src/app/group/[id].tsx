@@ -3,8 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, Share, Text, TextInput, View } from 'react-native';
-import { ExpenseForm, type ExpenseDraft } from '@/components/ExpenseForm';
-import { EmojiPicker } from '@/components/EmojiPicker';
+import { ExpenseForm, type ExpenseDraft, type FormInitial } from '@/components/ExpenseForm';
 import { CurrencyPicker } from '@/components/CurrencyPicker';
 import { Field } from '@/components/Field';
 import { Pill } from '@/components/Pill';
@@ -24,6 +23,7 @@ type Share_ = { member_id: string; share_base_minor: number };
 type Expense = {
   id: string; description: string; amount_minor: number; amount_base_minor: number;
   paid_by: string; spent_on: string; created_at: string; category_id: string | null; notes: string; version: number;
+  currency: string; rate: number; series_id: string | null; series_index: number | null; series_total: number | null;
   expense_shares: Share_[];
 };
 type Category = { id: string; name: string; emoji: string | null };
@@ -81,23 +81,25 @@ export default function GroupScreen() {
   const [editing, setEditing] = useState<Expense | null>(null);
   const [detail, setDetail] = useState<Expense | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
-  const [usage, setUsage] = useState<{ used_today: number; daily_limit: number | null } | null>(null);
+  const [usage, setUsage] = useState<{ plan: string; used_today: number; daily_limit: number | null } | null>(null);
 
   const load = useCallback(async () => {
-    const [g, m, e, b, cats, st] = await Promise.all([
+    const [g, m, e, b, cats, us, st] = await Promise.all([
       supabase.from('groups').select('name,base_currency').eq('id', id).single(),
       supabase.from('group_members').select('id,display_name,user_id,role').eq('group_id', id).order('seq'),
       supabase.from('expenses')
-        .select('id,description,amount_minor,amount_base_minor,paid_by,spent_on,created_at,category_id,notes,version,expense_shares(member_id,share_base_minor)')
+        .select('id,description,amount_minor,amount_base_minor,paid_by,spent_on,created_at,category_id,notes,version,currency,rate,series_id,series_index,series_total,expense_shares(member_id,share_base_minor)')
         .eq('group_id', id).is('deleted_at', null).order('spent_on', { ascending: false }).order('created_at', { ascending: false }),
       supabase.rpc('get_balances', { p_group: id }),
       supabase.from('categories').select('id,name,emoji').eq('group_id', id),
+      supabase.rpc('my_usage'),
       supabase.from('settlements').select('id,from_member,to_member,amount_base_minor,settled_on,created_at').eq('group_id', id).is('deleted_at', null).order('settled_on', { ascending: false }).order('created_at', { ascending: false }),
     ]);
     if (g.error || m.error || e.error || b.error || cats.error || st.error) { setError(t('errGeneric')); return; }
     setName(g.data.name); setCurrency(g.data.base_currency);
     setMembers(m.data ?? []); setExpenses((e.data as unknown as Expense[]) ?? []); setBalances(b.data ?? []);
     setSettlements((st.data as unknown as Settlement[]) ?? []);
+    if (us.data) setUsage(us.data);
     const order = ['groceries', 'home', 'transport', 'food', 'leisure', 'health', 'travel', 'other'];
     setCategories((cats.data ?? []).slice().sort((x, y) => (order.indexOf(x.name) + 99) % 99 - (order.indexOf(y.name) + 99) % 99));
     setDetail((cur) => (cur ? ((e.data as unknown as Expense[]) ?? []).find((x) => x.id === cur.id) ?? null : null));
@@ -118,18 +120,14 @@ export default function GroupScreen() {
   }
 
   async function submitExpense(d: ExpenseDraft): Promise<string> {
-    const row = {
-      amount_minor: d.amountMinor, amount_base_minor: d.amountMinor, spent_on: d.spentOn,
-      shares: d.shares,
-    };
     const { error: e } = editing
       ? await supabase.rpc('update_expense', {
           p_id: editing.id, p_expected_version: editing.version, p_paid_by: d.paidBy, p_description: d.description,
-          p_currency: currency, p_rate: 1, p_category: d.categoryId, p_notes: d.notes, p_row: row,
+          p_currency: d.currency, p_rate: d.rate, p_category: d.categoryId, p_notes: d.notes, p_row: d.rows[0],
         })
       : await supabase.rpc('create_expense', {
-          p_group: id, p_paid_by: d.paidBy, p_description: d.description, p_currency: currency, p_rate: 1,
-          p_category: d.categoryId, p_notes: d.notes, p_rows: [row],
+          p_group: id, p_paid_by: d.paidBy, p_description: d.description, p_currency: d.currency, p_rate: d.rate,
+          p_category: d.categoryId, p_notes: d.notes, p_rows: d.rows,
         });
     if (e) {
       if (e.message.startsWith('CONFLICT')) { setEditing(null); load(); }
@@ -143,6 +141,16 @@ export default function GroupScreen() {
     const { error: e } = await supabase.rpc('delete_expense', { p_id: eid });
     setConfirmDel(false); setDetail(null);
     if (e) setError(t(errorKey(e.message))); else load();
+  }
+
+  async function removeSeries(seriesId: string) {
+    const ids = expenses.filter((x) => x.series_id === seriesId).map((x) => x.id);
+    setConfirmDel(false); setDetail(null);
+    for (const eid of ids) {
+      const { error: e } = await supabase.rpc('delete_expense', { p_id: eid });
+      if (e) { setError(t(errorKey(e.message))); break; }
+    }
+    load();
   }
 
   async function addGuest() {
@@ -223,16 +231,17 @@ export default function GroupScreen() {
 
   // ---------- nova despesa / editar ----------
   if (adding || editing) {
-    const initial: ExpenseDraft | undefined = editing ? {
-      description: editing.description, notes: editing.notes ?? '', amountMinor: Number(editing.amount_base_minor), paidBy: editing.paid_by,
-      categoryId: editing.category_id, spentOn: editing.spent_on,
+    const initial: FormInitial | undefined = editing ? {
+      description: editing.description, notes: editing.notes ?? '', amountMinor: Number(editing.amount_minor),
+      baseMinor: Number(editing.amount_base_minor), currency: editing.currency, rate: Number(editing.rate),
+      paidBy: editing.paid_by, categoryId: editing.category_id, spentOn: editing.spent_on,
       shares: editing.expense_shares.map((x) => ({ member_id: x.member_id, share_base_minor: Number(x.share_base_minor) })),
     } : undefined;
     return (
       <ExpenseForm key={editing?.id ?? 'new'} title={editing ? t('editExpense') : t('newExpense')} members={members} me={me}
-        currency={currency} categories={categories} initial={initial}
+        currency={currency} categories={categories} initial={initial} premium={usage?.plan === 'premium'}
         usageNote={!editing && usage && usage.daily_limit !== null ? `${t('usageToday')}: ${usage.used_today} ${t('usageOf')} ${usage.daily_limit} ${t('usageFree')}` : undefined}
-        onCreateCategory={(n, em) => saveCategory(n, null, em)} onSubmit={submitExpense} onCancel={() => { setAdding(false); setEditing(null); setError(''); }} />
+        onCreateCategory={(n, em) => saveCategory(n, null, em || null)} onSubmit={submitExpense} onCancel={() => { setAdding(false); setEditing(null); setError(''); }} />
     );
   }
 
@@ -254,7 +263,11 @@ export default function GroupScreen() {
             {!!cat.label && <Text style={s.hint}>{cat.label}</Text>}
           </View>
         </View>
-        <Text style={{ fontSize: 36, fontWeight: '800', color: c.text }}>{fmt(Number(detail.amount_minor), currency)}</Text>
+        <Text style={{ fontSize: 36, fontWeight: '800', color: c.text }}>{fmt(Number(detail.amount_minor), detail.currency)}</Text>
+        {detail.currency !== currency && (
+          <Text style={s.hint}>{`1 ${detail.currency} = ${Number(detail.rate)} ${currency} · ${fmt(Number(detail.amount_base_minor), currency)}`}</Text>
+        )}
+        {detail.series_total && detail.series_total > 1 && <Text style={s.hint}>{`${t('installmentOf')} ${detail.series_index}/${detail.series_total}`}</Text>}
         <Text style={s.hint}>{`${nameOf(detail.paid_by)} · ${t('paidOn')} ${formatDate(detail.spent_on)}`}</Text>
         {!!detail.notes && <Text style={s.text}>{detail.notes}</Text>}
         <Text style={s.h2}>{t('whoPays')}</Text>
@@ -271,8 +284,15 @@ export default function GroupScreen() {
         ) : (
           <View style={[s.card, { borderColor: c.neg, gap: 10 }]}>
             <Text style={s.cardTitle}>{t('confirmDelete')}</Text>
-            <View style={s.row}>
-              <Pressable style={[s.pill, { borderColor: c.neg }]} onPress={() => removeExpense(detail.id)}><Text style={[s.pillText, { color: c.neg }]}>{t('yesDelete')}</Text></Pressable>
+            <View style={s.wrap}>
+              <Pressable style={[s.pill, { borderColor: c.neg }]} onPress={() => removeExpense(detail.id)}>
+                <Text style={[s.pillText, { color: c.neg }]}>{detail.series_id ? t('onlyThis') : t('yesDelete')}</Text>
+              </Pressable>
+              {!!detail.series_id && (
+                <Pressable style={[s.pill, { borderColor: c.neg }]} onPress={() => removeSeries(detail.series_id as string)}>
+                  <Text style={[s.pillText, { color: c.neg }]}>{t('allInstallments')}</Text>
+                </Pressable>
+              )}
               <Pill label={t('cancel')} onPress={() => setConfirmDel(false)} />
             </View>
           </View>
@@ -486,8 +506,8 @@ export default function GroupScreen() {
                   <Pressable key={x.id} style={[s.card, s.row]} onPress={() => { setError(''); setConfirmDel(false); setDetail(x); }}>
                     <View style={s.tile}><Text style={{ fontSize: 22 }}>{cat.emoji}</Text></View>
                     <View style={{ flex: 1 }}>
-                      <Text style={s.cardTitle} numberOfLines={1}>{x.description}</Text>
-                      <Text style={s.cardSub} numberOfLines={1}>{`${formatDate(x.spent_on).slice(0, 5)} · ${nameOf(x.paid_by)} · ${fmt(Number(x.amount_minor), currency)}`}</Text>
+                      <Text style={s.cardTitle} numberOfLines={1}>{x.series_total && x.series_total > 1 ? `${x.description}  ${x.series_index}/${x.series_total}` : x.description}</Text>
+                      <Text style={s.cardSub} numberOfLines={1}>{`${formatDate(x.spent_on).slice(0, 5)} · ${nameOf(x.paid_by)} · ${fmt(Number(x.amount_minor), x.currency)}${x.currency !== currency ? ` ≈ ${fmt(Number(x.amount_base_minor), currency)}` : ''}`}</Text>
                       {!!x.notes && <Text style={[s.hint, { fontSize: 12 }]} numberOfLines={1}>{x.notes}</Text>}
                     </View>
                     <View style={{ alignItems: 'flex-end' }}>
@@ -646,9 +666,9 @@ export default function GroupScreen() {
                 {editingThis && catEdit ? (
                   <>
                     <Field label={t('catName')} value={catEdit.name} onChangeText={(v) => setCatEdit({ ...catEdit, name: v })} autoFocus />
-                    <EmojiPicker value={catEdit.emoji} onChange={(em) => setCatEdit({ ...catEdit, emoji: em })} />
+                    <Field label={t('emojiField')} hint={t('emojiHint')} placeholder="🏷️" maxLength={8} value={catEdit.emoji} onChangeText={(em) => setCatEdit({ ...catEdit, emoji: em })} />
                     <View style={s.row}>
-                      <Pill amber label={t('save')} onPress={async () => { if (await saveCategory(catEdit.name, cat.id, catEdit.emoji)) setCatEdit(null); }} />
+                      <Pill amber label={t('save')} onPress={async () => { if (await saveCategory(catEdit.name, cat.id, catEdit.emoji.trim() || null)) setCatEdit(null); }} />
                       <Pill label={t('cancel')} onPress={() => setCatEdit(null)} />
                     </View>
                   </>
@@ -679,14 +699,14 @@ export default function GroupScreen() {
           {catEdit?.id === null ? (
             <View style={s.card}>
               <Field label={t('catName')} value={catEdit.name} onChangeText={(v) => setCatEdit({ ...catEdit, name: v })} autoFocus />
-              <EmojiPicker value={catEdit.emoji} onChange={(em) => setCatEdit({ ...catEdit, emoji: em })} />
+              <Field label={t('emojiField')} hint={t('emojiHint')} placeholder="🏷️" maxLength={8} value={catEdit.emoji} onChangeText={(em) => setCatEdit({ ...catEdit, emoji: em })} />
               <View style={s.row}>
-                <Pill amber label={t('add')} onPress={async () => { if (await saveCategory(catEdit.name, null, catEdit.emoji)) setCatEdit(null); }} />
+                <Pill amber label={t('add')} onPress={async () => { if (await saveCategory(catEdit.name, null, catEdit.emoji.trim() || null)) setCatEdit(null); }} />
                 <Pill label={t('cancel')} onPress={() => setCatEdit(null)} />
               </View>
             </View>
           ) : (
-            <Pressable onPress={() => { setError(''); setCatEdit({ id: null, name: '', emoji: '🏷️' }); }}><Text style={s.link}>{`+ ${t('catNew')}`}</Text></Pressable>
+            <Pressable onPress={() => { setError(''); setCatEdit({ id: null, name: '', emoji: '' }); }}><Text style={s.link}>{`+ ${t('catNew')}`}</Text></Pressable>
           )}
           {!!error && <Text style={s.error}>{error}</Text>}
 
