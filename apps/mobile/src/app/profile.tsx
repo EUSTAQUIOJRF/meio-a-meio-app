@@ -1,7 +1,7 @@
 import { normalizePixKey, pixKeyType, type PixKeyType } from '@zeroazero/core';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Field } from '@/components/Field';
 import { LanguagePills } from '@/components/LanguagePills';
@@ -52,8 +52,9 @@ export default function Profile() {
   const [pixSaved, setPixSaved] = useState<string | null>(null);
   const [pixMsg, setPixMsg] = useState('');
 
+  // recarrega o plano ao voltar da tela de assinatura
+  useFocusEffect(useCallback(() => { supabase.rpc('my_usage').then(({ data }) => { if (data) setUsage(data); }); }, []));
   useEffect(() => {
-    supabase.rpc('my_usage').then(({ data }) => { if (data) setUsage(data); });
     supabase.rpc('my_pix').then(({ data }) => { if (typeof data === 'string' && data) { setPixSaved(data); setPixType(pixKeyType(data)); setPixText(data); } });
   }, []);
 
@@ -111,6 +112,9 @@ export default function Profile() {
         <View style={{ backgroundColor: premium ? c.amber : c.tile, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 14 }}>
           <Text style={{ fontWeight: '800', color: premium ? c.onAmber : c.text }}>{premium ? `⭐ ${t('planPremium')}` : t('planFree')}</Text>
         </View>
+        <Pressable onPress={() => router.push('/premium')} style={{ paddingVertical: 4 }}>
+          <Text style={s.link}>{premium ? t('premManage') : `⭐ ${t('premCta')}`}</Text>
+        </Pressable>
         {limited && (
           <View style={{ width: '70%', gap: 4 }}>
             <View style={{ height: 8, borderRadius: 4, backgroundColor: c.tile, overflow: 'hidden' }}>

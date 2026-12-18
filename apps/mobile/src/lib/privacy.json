@@ -5,35 +5,56 @@
     "title": "Política de privacidade",
     "intro": "O 0a0 ajuda você e seus grupos a dividir despesas. Esta página explica, em linguagem simples, quais dados o app usa e quais são os seus direitos.",
     "sections": [
-      { "h": "Quais dados coletamos", "p": [
-        "E-mail da sua conta, usado para entrar com um código de acesso (não existe senha).",
-        "O nome que você escolhe mostrar em cada grupo e os nomes de convidados que você cadastrar.",
-        "O que você registra no app: grupos, despesas (descrição, valor, moeda, data, categoria, observação, parcelas e divisão) e acertos.",
-        "Dados técnicos mínimos para o serviço funcionar, como o fuso horário usado para contar o limite diário do plano grátis."
-      ]},
-      { "h": "Para que usamos", "p": [
-        "Somente para fazer o app funcionar: sincronizar os grupos entre os aparelhos, calcular saldos e acertos e aplicar o limite do plano grátis.",
-        "Não vendemos seus dados, não exibimos anúncios e não usamos seus dados para criar perfis de publicidade."
-      ]},
-      { "h": "Com quem os dados são tratados", "p": [
-        "Os dados ficam guardados em um serviço de nuvem (Supabase), com acesso restrito: só os membros de um grupo enxergam as despesas daquele grupo.",
-        "O e-mail do código de acesso é enviado por um serviço de envio de e-mails (Resend).",
-        "Para converter moedas, o app consulta serviços públicos de cotação (Frankfurter e ExchangeRate-API). Nessas consultas vão apenas os códigos das moedas e a data, nunca dados pessoais.",
-        "As lojas de aplicativos (Apple e Google) tratam a assinatura e a distribuição do app, conforme as políticas delas."
-      ]},
-      { "h": "Por quanto tempo guardamos", "p": [
-        "Enquanto sua conta existir. Os grupos continuam existindo para os outros membros."
-      ]},
-      { "h": "Seus direitos e a exclusão da conta", "p": [
-        "Você pode excluir a sua conta a qualquer momento em Perfil > Excluir conta. O seu e-mail e o seu perfil são apagados. Suas despesas continuam no grupo para que os saldos dos outros membros não mudem, mas passam a aparecer com o seu nome como convidado, sem conta. Grupos em que você era a única pessoa com conta são excluídos por completo.",
-        "Você também pode pedir acesso, correção ou exclusão dos seus dados pelo e-mail de contato abaixo (direitos previstos na LGPD)."
-      ]},
-      { "h": "Crianças", "p": [
-        "O app não é direcionado a menores de 13 anos."
-      ]},
-      { "h": "Mudanças nesta política", "p": [
-        "Se algo importante mudar, avisaremos no app. A data da última atualização está no fim desta página."
-      ]}
+      {
+        "h": "Quais dados coletamos",
+        "p": [
+          "E-mail da sua conta, usado para entrar com um código de acesso (não existe senha).",
+          "O nome que você escolhe mostrar em cada grupo e os nomes de convidados que você cadastrar.",
+          "O que você registra no app: grupos, despesas (descrição, valor, moeda, data, categoria, observação, parcelas e divisão) e acertos.",
+          "Dados técnicos mínimos para o serviço funcionar, como o fuso horário usado para contar o limite diário do plano grátis."
+        ]
+      },
+      {
+        "h": "Para que usamos",
+        "p": [
+          "Somente para fazer o app funcionar: sincronizar os grupos entre os aparelhos, calcular saldos e acertos e aplicar o limite do plano grátis.",
+          "Não vendemos seus dados, não exibimos anúncios e não usamos seus dados para criar perfis de publicidade."
+        ]
+      },
+      {
+        "h": "Com quem os dados são tratados",
+        "p": [
+          "Os dados ficam guardados em um serviço de nuvem (Supabase), com acesso restrito: só os membros de um grupo enxergam as despesas daquele grupo.",
+          "O e-mail do código de acesso é enviado por um serviço de envio de e-mails (Resend).",
+          "Para converter moedas, o app consulta serviços públicos de cotação (Frankfurter e ExchangeRate-API). Nessas consultas vão apenas os códigos das moedas e a data, nunca dados pessoais.",
+          "As lojas de aplicativos (Apple e Google) tratam o pagamento da assinatura e a distribuição do app, conforme as políticas delas. Para confirmar a assinatura e liberar o plano premium, usamos o RevenueCat, que recebe o identificador da sua conta e os dados da compra (produto, datas e status), mas não o seu cartão nem o seu e-mail."
+        ]
+      },
+      {
+        "h": "Por quanto tempo guardamos",
+        "p": [
+          "Enquanto sua conta existir. Os grupos continuam existindo para os outros membros."
+        ]
+      },
+      {
+        "h": "Seus direitos e a exclusão da conta",
+        "p": [
+          "Você pode excluir a sua conta a qualquer momento em Perfil > Excluir conta. O seu e-mail e o seu perfil são apagados. Suas despesas continuam no grupo para que os saldos dos outros membros não mudem, mas passam a aparecer com o seu nome como convidado, sem conta. Grupos em que você era a única pessoa com conta são excluídos por completo.",
+          "Você também pode pedir acesso, correção ou exclusão dos seus dados pelo e-mail de contato abaixo (direitos previstos na LGPD)."
+        ]
+      },
+      {
+        "h": "Crianças",
+        "p": [
+          "O app não é direcionado a menores de 13 anos."
+        ]
+      },
+      {
+        "h": "Mudanças nesta política",
+        "p": [
+          "Se algo importante mudar, avisaremos no app. A data da última atualização está no fim desta página."
+        ]
+      }
     ],
     "contactLabel": "Contato",
     "updatedLabel": "Última atualização"
@@ -42,35 +63,56 @@
     "title": "Privacy policy",
     "intro": "0a0 helps you and your groups split expenses. This page explains, in plain language, what data the app uses and what your rights are.",
     "sections": [
-      { "h": "What data we collect", "p": [
-        "The email of your account, used to sign in with a one-time code (there is no password).",
-        "The name you choose to show in each group and the names of guests you add.",
-        "What you record in the app: groups, expenses (description, amount, currency, date, category, note, installments and split) and settlements.",
-        "Minimal technical data needed for the service to work, such as the time zone used to count the free plan's daily limit."
-      ]},
-      { "h": "What we use it for", "p": [
-        "Only to make the app work: syncing groups across devices, calculating balances and settlements, and applying the free plan limit.",
-        "We do not sell your data, we show no ads, and we do not use your data to build advertising profiles."
-      ]},
-      { "h": "Who processes the data", "p": [
-        "Data is stored in a cloud service (Supabase) with restricted access: only the members of a group can see that group's expenses.",
-        "The sign-in code email is sent by an email delivery service (Resend).",
-        "To convert currencies, the app queries public exchange-rate services (Frankfurter and ExchangeRate-API). Those requests contain only currency codes and a date, never personal data.",
-        "The app stores (Apple and Google) handle subscriptions and distribution according to their own policies."
-      ]},
-      { "h": "How long we keep it", "p": [
-        "For as long as your account exists. Groups continue to exist for the other members."
-      ]},
-      { "h": "Your rights and deleting your account", "p": [
-        "You can delete your account at any time in Profile > Delete account. Your email and profile are erased. Your expenses stay in the group so other members' balances do not change, but they will show your name as a guest without an account. Groups where you were the only person with an account are deleted entirely.",
-        "You can also request access, correction or deletion of your data by emailing the contact below."
-      ]},
-      { "h": "Children", "p": [
-        "The app is not directed at children under 13."
-      ]},
-      { "h": "Changes to this policy", "p": [
-        "If something important changes, we will tell you in the app. The date of the last update is at the end of this page."
-      ]}
+      {
+        "h": "What data we collect",
+        "p": [
+          "The email of your account, used to sign in with a one-time code (there is no password).",
+          "The name you choose to show in each group and the names of guests you add.",
+          "What you record in the app: groups, expenses (description, amount, currency, date, category, note, installments and split) and settlements.",
+          "Minimal technical data needed for the service to work, such as the time zone used to count the free plan's daily limit."
+        ]
+      },
+      {
+        "h": "What we use it for",
+        "p": [
+          "Only to make the app work: syncing groups across devices, calculating balances and settlements, and applying the free plan limit.",
+          "We do not sell your data, we show no ads, and we do not use your data to build advertising profiles."
+        ]
+      },
+      {
+        "h": "Who processes the data",
+        "p": [
+          "Data is stored in a cloud service (Supabase) with restricted access: only the members of a group can see that group's expenses.",
+          "The sign-in code email is sent by an email delivery service (Resend).",
+          "To convert currencies, the app queries public exchange-rate services (Frankfurter and ExchangeRate-API). Those requests contain only currency codes and a date, never personal data.",
+          "The app stores (Apple and Google) handle subscription payment and distribution according to their own policies. To confirm your subscription and unlock the premium plan we use RevenueCat, which receives your account identifier and purchase details (product, dates and status) but not your card or your email."
+        ]
+      },
+      {
+        "h": "How long we keep it",
+        "p": [
+          "For as long as your account exists. Groups continue to exist for the other members."
+        ]
+      },
+      {
+        "h": "Your rights and deleting your account",
+        "p": [
+          "You can delete your account at any time in Profile > Delete account. Your email and profile are erased. Your expenses stay in the group so other members' balances do not change, but they will show your name as a guest without an account. Groups where you were the only person with an account are deleted entirely.",
+          "You can also request access, correction or deletion of your data by emailing the contact below."
+        ]
+      },
+      {
+        "h": "Children",
+        "p": [
+          "The app is not directed at children under 13."
+        ]
+      },
+      {
+        "h": "Changes to this policy",
+        "p": [
+          "If something important changes, we will tell you in the app. The date of the last update is at the end of this page."
+        ]
+      }
     ],
     "contactLabel": "Contact",
     "updatedLabel": "Last updated"

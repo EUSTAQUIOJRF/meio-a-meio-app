@@ -1,0 +1,138 @@
+{
+  "updated": "2026-12-18",
+  "contact": "eustaquiojrf@gmail.com",
+  "pt": {
+    "title": "Termos de Uso",
+    "contactLabel": "Contato",
+    "updatedLabel": "Última atualização",
+    "intro": "Estes termos explicam as regras para usar o 0a0, um app para dividir despesas entre pessoas. Ao criar uma conta ou usar o app, você concorda com eles.",
+    "sections": [
+      {
+        "h": "O que é o 0a0",
+        "p": [
+          "O 0a0 registra despesas compartilhadas e calcula quanto cada pessoa deve a outra. Os valores são apenas informativos: o app não movimenta dinheiro, não é um banco nem uma instituição de pagamento e não oferece aconselhamento financeiro."
+        ]
+      },
+      {
+        "h": "Sua conta",
+        "p": [
+          "Você entra com o seu e-mail e um código de acesso. Você é responsável por manter o acesso ao seu e-mail e pelo que é registrado na sua conta.",
+          "Você pode excluir a sua conta a qualquer momento em Perfil > Excluir conta."
+        ]
+      },
+      {
+        "h": "Plano grátis e plano premium",
+        "p": [
+          "O plano grátis tem um limite diário de lançamentos de despesas. O plano premium remove o limite e libera recursos adicionais, como parcelas, outras moedas, exportação de backup e a otimização de transferências em grupos maiores.",
+          "Podemos alterar os recursos de cada plano no futuro. Quando isso afetar uma assinatura em andamento, avisaremos antes."
+        ]
+      },
+      {
+        "h": "Assinatura",
+        "p": [
+          "A assinatura premium é mensal ou anual e é cobrada pela Apple App Store ou pelo Google Play, na moeda e com os impostos da sua loja.",
+          "Ela renova automaticamente, pelo mesmo período, a menos que seja cancelada pelo menos 24 horas antes do fim do período atual. Você gerencia e cancela nos ajustes da sua conta na loja. Cancelar não gera reembolso do período já pago; o premium continua até o fim dele.",
+          "Pedidos de reembolso seguem as regras da loja onde você comprou."
+        ]
+      },
+      {
+        "h": "Pix e pagamentos entre pessoas",
+        "p": [
+          "O app pode gerar um código Pix de copia e cola com a chave e o valor combinados, apenas para facilitar. O pagamento é feito no aplicativo do seu banco, e o 0a0 não processa, não confirma e não garante pagamentos. Confira sempre os dados antes de pagar. Registrar um acerto no app é um lançamento manual."
+        ]
+      },
+      {
+        "h": "Uso adequado",
+        "p": [
+          "Use o app de forma legal e respeitosa. Não tente acessar dados de outras pessoas, sobrecarregar o serviço ou usá-lo para fraudes. Podemos suspender contas que violem estas regras."
+        ]
+      },
+      {
+        "h": "Disponibilidade e responsabilidade",
+        "p": [
+          "Trabalhamos para manter o app funcionando e seus dados seguros, mas ele é oferecido no estado em que se encontra, sem garantia de funcionamento ininterrupto. Faça backups com o recurso de exportação quando precisar.",
+          "Na medida permitida pela lei, não nos responsabilizamos por perdas indiretas ou por decisões tomadas com base nos valores calculados pelo app."
+        ]
+      },
+      {
+        "h": "Mudanças nestes termos",
+        "p": [
+          "Podemos atualizar estes termos. Se a mudança for importante, avisaremos no app. Continuar usando o app depois do aviso significa que você aceita a nova versão."
+        ]
+      },
+      {
+        "h": "Lei aplicável",
+        "p": [
+          "Estes termos seguem as leis do Brasil."
+        ]
+      }
+    ]
+  },
+  "en": {
+    "title": "Terms of Use",
+    "contactLabel": "Contact",
+    "updatedLabel": "Last updated",
+    "intro": "These terms explain the rules for using 0a0, an app for splitting expenses between people. By creating an account or using the app, you agree to them.",
+    "sections": [
+      {
+        "h": "What 0a0 is",
+        "p": [
+          "0a0 records shared expenses and calculates how much each person owes the other. The amounts are informational only: the app does not move money, is not a bank or a payment institution, and does not give financial advice."
+        ]
+      },
+      {
+        "h": "Your account",
+        "p": [
+          "You sign in with your email and a one-time code. You are responsible for keeping access to your email and for what is recorded in your account.",
+          "You can delete your account at any time in Profile > Delete account."
+        ]
+      },
+      {
+        "h": "Free and premium plans",
+        "p": [
+          "The free plan has a daily limit on expense entries. The premium plan removes the limit and unlocks additional features such as installments, other currencies, backup export and transfer optimization in larger groups.",
+          "We may change the features of each plan in the future. When this affects a subscription in progress, we will let you know beforehand."
+        ]
+      },
+      {
+        "h": "Subscription",
+        "p": [
+          "The premium subscription is monthly or annual and is charged by the Apple App Store or Google Play, in your store's currency and with its taxes.",
+          "It renews automatically for the same period unless cancelled at least 24 hours before the end of the current period. You manage and cancel it in your store account settings. Cancelling does not refund the period already paid; premium continues until its end.",
+          "Refund requests follow the rules of the store where you purchased."
+        ]
+      },
+      {
+        "h": "Pix and payments between people",
+        "p": [
+          "The app can generate a Pix copy-and-paste code with the agreed key and amount, only as a convenience. Payment is made in your bank's app, and 0a0 does not process, confirm or guarantee payments. Always check the details before paying. Recording a settlement in the app is a manual entry."
+        ]
+      },
+      {
+        "h": "Acceptable use",
+        "p": [
+          "Use the app lawfully and respectfully. Do not try to access other people's data, overload the service or use it for fraud. We may suspend accounts that break these rules."
+        ]
+      },
+      {
+        "h": "Availability and liability",
+        "p": [
+          "We work to keep the app running and your data safe, but it is provided as is, with no guarantee of uninterrupted operation. Use the export feature to make backups when needed.",
+          "To the extent permitted by law, we are not liable for indirect losses or for decisions made based on the amounts calculated by the app."
+        ]
+      },
+      {
+        "h": "Changes to these terms",
+        "p": [
+          "We may update these terms. If a change is important, we will tell you in the app. Continuing to use the app after the notice means you accept the new version."
+        ]
+      },
+      {
+        "h": "Governing law",
+        "p": [
+          "These terms are governed by the laws of Brazil."
+        ]
+      }
+    ]
+  }
+}

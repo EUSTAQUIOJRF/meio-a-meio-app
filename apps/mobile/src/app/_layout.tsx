@@ -2,6 +2,7 @@ import { Stack, useGlobalSearchParams, useRouter, useSegments } from 'expo-route
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
+import { endPurchases, initPurchases } from '@/lib/purchases';
 import { setPendingInvite, takePendingInvite } from '@/lib/invite';
 import { LangProvider } from '@/lib/lang';
 import { SessionProvider, useSession } from '@/lib/session';
@@ -13,6 +14,8 @@ function Guard() {
   const segments = useSegments();
   const router = useRouter();
   const params = useGlobalSearchParams<{ code?: string }>();
+  const uid = session?.user.id;
+  useEffect(() => { if (uid) initPurchases(uid); else if (ready) endPurchases(); }, [uid, ready]);
   useEffect(() => {
     if (!ready) return;
     const onLogin = segments[0] === 'login';
