@@ -26,3 +26,29 @@ end $body$;
 select t.login('00000000-0000-0000-0000-00000000000a');
 select set_pix_key('');
 do $body$ begin perform t.eq('limpou', my_pix(), null); end $body$;
+
+-- ===== chave de convidado (0014) =====
+select t.login('00000000-0000-0000-0000-00000000000a');
+do $body$
+declare g uuid := current_setting('t.g80')::uuid; gid uuid; ana uuid; bia uuid;
+begin
+  perform add_guest_member(g, 'Gui');
+  select id into gid from group_members where group_id = g and user_id is null;
+  perform set_config('t.gid80', gid::text, false);
+  perform set_guest_pix(gid, '  gui@pix.com ');
+  perform t.eq('chave do convidado vista no grupo', (select pix_key from group_pix(g) where member_id = gid), 'gui@pix.com');
+  select id into ana from group_members where group_id = g and user_id = '00000000-0000-0000-0000-00000000000a';
+  perform t.fails('não define chave de quem tem conta', format($f$select set_guest_pix(%L, 'x@y.com')$f$, ana), 'FORBIDDEN');
+  perform t.fails('chave longa', format($f$select set_guest_pix(%L, %L)$f$, gid, repeat('x', 78)), 'INVALID:pix');
+end $body$;
+-- outro membro também pode corrigir
+select t.login('00000000-0000-0000-0000-00000000000b');
+do $body$ begin
+  perform set_guest_pix(current_setting('t.gid80')::uuid, 'novo@pix.com');
+  perform t.eq('outro membro corrigiu', (select pix_key from group_pix(current_setting('t.g80')::uuid) where member_id = current_setting('t.gid80')::uuid), 'novo@pix.com');
+end $body$;
+-- quem não é do grupo não mexe
+select t.login('00000000-0000-0000-0000-00000000000c');
+do $body$ begin
+  perform t.fails('estranho não mexe', format($f$select set_guest_pix(%L, 'z@z.com')$f$, current_setting('t.gid80')), 'NOT_MEMBER');
+end $body$;

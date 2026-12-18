@@ -1,4 +1,4 @@
-import { pixPayload, simplifyDebts } from '@zeroazero/core';
+import { normalizePixKey, pixKeyType, pixPayload, simplifyDebts, type PixKeyType } from '@zeroazero/core';
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -70,6 +70,7 @@ export default function GroupScreen() {
   const [pixKeys, setPixKeys] = useState<Record<string, string>>({});
   const [pixOpen, setPixOpen] = useState<number | null>(null);
   const [copied, setCopied] = useState('');
+  const [guestPix, setGuestPix] = useState<{ id: string; type: PixKeyType; text: string; msg: string } | null>(null);
   const [backupMsg, setBackupMsg] = useState('');
   const [undoId, setUndoId] = useState<string | null>(null);
   const [catEdit, setCatEdit] = useState<{ id: string | null; name: string; emoji: string } | null>(null);
@@ -176,6 +177,19 @@ export default function GroupScreen() {
     const { data, error: e } = await supabase.rpc('create_invite', { p_group: id });
     if (e) { setError(t(errorKey(e.message))); return; }
     setInviteCode(data);
+  }
+
+  async function saveGuestPix(remove = false) {
+    if (!guestPix) return;
+    let key = '';
+    if (!remove) {
+      const n = normalizePixKey(guestPix.type, guestPix.text);
+      if (!n) { setGuestPix({ ...guestPix, msg: t('pixInvalid') }); return; }
+      key = n;
+    }
+    const { error: e } = await supabase.rpc('set_guest_pix', { p_member: guestPix.id, p_key: key });
+    if (e) { setGuestPix({ ...guestPix, msg: t(errorKey(e.message)) }); return; }
+    setGuestPix(null); load();
   }
 
   async function copy(kind: string, text: string) {
@@ -579,6 +593,11 @@ export default function GroupScreen() {
                   {canPix && <Pill label={`Pix ${pixOpen === i ? '▴' : '▾'}`} on={pixOpen === i} onPress={() => setPixOpen(pixOpen === i ? null : i)} />}
                   <Pill amber label={t('settle')} onPress={() => settle(d.from, d.to, d.amountMinor)} />
                 </View>
+                {currency === 'BRL' && d.from === me?.id && !key && (
+                  members.find((m) => m.id === d.to)?.user_id
+                    ? <Text style={s.hint}>{`${nameOf(d.to)} ${t('pixMissing')}`}</Text>
+                    : <Pressable onPress={() => setTab('members')}><Text style={s.hint}>{`${nameOf(d.to)} ${t('pixMissingGuest')}`}</Text></Pressable>
+                )}
                 {canPix && pixOpen === i && (
                   <View style={{ gap: 8 }}>
                     <Text style={s.hint}>{`${t('pixKeyOf')} ${nameOf(d.to)}: ${key}`}</Text>
@@ -704,6 +723,38 @@ export default function GroupScreen() {
           <Text style={s.hint}>{t('addMember')}</Text>
           <Field label={t('memberName')} placeholder={`${t('eg')} Franciely`} value={guest} onChangeText={setGuest} />
           <Pressable style={[s.button, !guest.trim() && s.disabled]} disabled={!guest.trim()} onPress={addGuest}><Text style={s.buttonText}>{t('add')}</Text></Pressable>
+
+          {members.some((m) => !m.user_id) && (
+            <>
+              <Text style={s.h2}>{t('pixGuests')}</Text>
+              <Text style={s.hint}>{t('pixGuestsHint')}</Text>
+              {members.filter((m) => !m.user_id).map((m) => (
+                <View key={m.id} style={[s.card, { gap: 10 }]}>
+                  <View style={s.between}>
+                    <View style={{ flex: 1 }}><Text style={s.cardTitle}>{m.display_name}</Text><Text style={s.cardSub}>{pixKeys[m.id] ?? t('pixNone')}</Text></View>
+                    <Pressable hitSlop={10} onPress={() => setGuestPix(guestPix?.id === m.id ? null : { id: m.id, type: pixKeys[m.id] ? pixKeyType(pixKeys[m.id]!) : 'cpf', text: pixKeys[m.id] ?? '', msg: '' })}>
+                      <Ionicons name="create-outline" size={22} color={c.accent} />
+                    </Pressable>
+                  </View>
+                  {guestPix?.id === m.id && (
+                    <>
+                      <View style={s.wrap}>
+                        {([['cpf', 'pixCpf'], ['phone', 'pixPhone'], ['email', 'pixEmail'], ['random', 'pixRandom']] as const).map(([k, label]) => (
+                          <Pill key={k} label={t(label)} on={guestPix.type === k} onPress={() => setGuestPix({ ...guestPix, type: k, msg: '' })} />
+                        ))}
+                      </View>
+                      <Field label="" placeholder={t('pixKeyPlaceholder')} value={guestPix.text} autoCapitalize="none" onChangeText={(v: string) => setGuestPix({ ...guestPix, text: v, msg: '' })} />
+                      {!!guestPix.msg && <Text style={s.error}>{guestPix.msg}</Text>}
+                      <View style={s.row}>
+                        <Pill amber label={t('pixSave')} onPress={() => saveGuestPix()} />
+                        {!!pixKeys[m.id] && <Pill label={t('pixRemove')} onPress={() => saveGuestPix(true)} />}
+                      </View>
+                    </>
+                  )}
+                </View>
+              ))}
+            </>
+          )}
 
           <Text style={s.h2}>{t('catSection')}</Text>
           {categories.map((cat) => {
