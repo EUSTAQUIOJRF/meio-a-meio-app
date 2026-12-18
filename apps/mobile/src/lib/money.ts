@@ -106,3 +106,15 @@ export function minorToInput(minor: number): string {
 export function parseAmountOrZero(text: string): number | null {
   return text.trim() === '' ? 0 : parseAmount(text);
 }
+
+const MONTHS_PT = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** '2026-12-17' ou '2026-12' -> 'Dezembro 2026' / 'December 2026'. */
+export function monthLabel(iso: string): string {
+  const y = iso.slice(0, 4);
+  const m = Number(iso.slice(5, 7)) - 1;
+  const names = getLang() === 'pt-BR' ? MONTHS_PT : MONTHS_EN;
+  const n = names[m] ?? '';
+  return `${n.charAt(0).toUpperCase()}${n.slice(1)} ${y}`;
+}

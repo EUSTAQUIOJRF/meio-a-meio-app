@@ -68,8 +68,11 @@ begin
   g := create_group('Cat9', 'BRL', 'Ana');
   c := save_category(g, null, 'Pets');
   perform t.eq('categoria nova = 9', (select count(*) from categories where group_id = g)::int, 9);
-  perform save_category(g, c, 'Animais');
+  perform save_category(g, c, 'Animais', '🐶');
   perform t.eq('renomeou', (select name from categories where id = c), 'Animais');
+  perform t.eq('emoji salvo', (select emoji from categories where id = c), '🐶');
+  begin perform save_category(g, null, 'Longo', '123456789'); msg := 'aceitou'; exception when others then msg := sqlerrm; end;
+  perform t.eq('emoji grande barrado', msg, 'INVALID:emoji');
   begin perform save_category(g, null, 'animais'); msg := 'aceitou'; exception when others then msg := sqlerrm; end;
   perform t.eq('duplicada barrada', msg, 'INVALID:duplicate');
   begin perform save_category(g, null, '   '); msg := 'aceitou'; exception when others then msg := sqlerrm; end;

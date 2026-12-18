@@ -1,23 +1,24 @@
-import type { Ionicons } from '@expo/vector-icons';
-import type { Key } from './i18n';
-import { t } from './i18n';
+import { t, type Key } from './i18n';
 
-type IconName = keyof typeof Ionicons.glyphMap;
-
-const KNOWN: Record<string, { icon: IconName; label: Key }> = {
-  groceries: { icon: 'cart-outline', label: 'catGroceries' },
-  home: { icon: 'home-outline', label: 'catHome' },
-  transport: { icon: 'car-outline', label: 'catTransport' },
-  food: { icon: 'restaurant-outline', label: 'catFood' },
-  leisure: { icon: 'game-controller-outline', label: 'catLeisure' },
-  health: { icon: 'medkit-outline', label: 'catHealth' },
-  travel: { icon: 'airplane-outline', label: 'catTravel' },
-  other: { icon: 'ellipsis-horizontal-circle-outline', label: 'catOther' },
+const KNOWN: Record<string, { emoji: string; label: Key }> = {
+  groceries: { emoji: '🛒', label: 'catGroceries' },
+  home: { emoji: '🏠', label: 'catHome' },
+  transport: { emoji: '🚗', label: 'catTransport' },
+  food: { emoji: '🍽️', label: 'catFood' },
+  leisure: { emoji: '🎉', label: 'catLeisure' },
+  health: { emoji: '🏥', label: 'catHealth' },
+  travel: { emoji: '✈️', label: 'catTravel' },
+  other: { emoji: '📦', label: 'catOther' },
 };
 
-/** O banco guarda uma chave estável (groceries...); aqui vira ícone e nome no idioma do app. */
-export function categoryUi(name: string | null | undefined): { icon: IconName; label: string } {
-  if (!name) return { icon: 'receipt-outline', label: '' };
-  const k = KNOWN[name];
-  return k ? { icon: k.icon, label: t(k.label) } : { icon: 'pricetag-outline', label: name };
+export const EMOJI_CHOICES = ['🏷️', '🐶', '🎁', '👕', '💡', '📚', '💊', '🎬', '⛽', '💰', '🧴', '👶', '🍺', '🏋️', '🔧', '📱'];
+
+export type CategoryLike = { name: string; emoji?: string | null };
+
+/** O banco guarda uma chave estável (groceries...) ou um nome próprio; aqui vira emoji + nome no idioma do app. */
+export function categoryUi(cat: CategoryLike | null | undefined): { emoji: string; label: string } {
+  if (!cat) return { emoji: '🧾', label: '' };
+  const k = KNOWN[cat.name];
+  if (k) return { emoji: cat.emoji || k.emoji, label: t(k.label) };
+  return { emoji: cat.emoji || '🏷️', label: cat.name };
 }

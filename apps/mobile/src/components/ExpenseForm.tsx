@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { categoryUi } from '@/lib/categories';
+import { EmojiPicker } from './EmojiPicker';
 import { t } from '@/lib/i18n';
 import {
   currencySymbol, decimalMark, fmt, formatDate, minorToInput, parseAmount, parseAmountOrZero, parseDate,
@@ -14,12 +15,12 @@ import { Pill } from './Pill';
 import { Screen } from './Screen';
 
 export type FormMember = { id: string; display_name: string; user_id: string | null };
-export type FormCategory = { id: string; name: string };
+export type FormCategory = { id: string; name: string; emoji?: string | null };
 export type ExpenseDraft = {
-  description: string; amountMinor: number; paidBy: string; categoryId: string | null; spentOn: string;
+  description: string; notes: string; amountMinor: number; paidBy: string; categoryId: string | null; spentOn: string;
   shares: { member_id: string; share_base_minor: number }[];
 };
-type Mode = 'equal' | 'percent' | 'exact';
+type Mode = 'equal' | 'percent' | 'exact' | 'full';
 
 type Props = {
   title: string;
@@ -32,7 +33,7 @@ type Props = {
   /** Devolve '' se deu certo ou o texto do erro. */
   onSubmit: (d: ExpenseDraft) => Promise<string>;
   /** Cria uma categoria e devolve o id, ou null (e mostra o erro). */
-  onCreateCategory?: (name: string) => Promise<string | null>;
+  onCreateCategory?: (name: string, emoji: string) => Promise<string | null>;
   onCancel: () => void;
 };
 
@@ -61,6 +62,7 @@ export function ExpenseForm({ title, members, me, currency, categories, initial,
       JSON.stringify(members.filter((m) => positives.includes(m.id)).map((m) => initShares[m.id]));
 
   const [desc, setDesc] = useState(initial?.description ?? '');
+  const [notes, setNotes] = useState(initial?.notes ?? '');
   const [amount, setAmount] = useState(initial ? minorToInput(initial.amountMinor) : '');
   const [payer, setPayer] = useState(initial?.paidBy ?? me?.id ?? members[0]?.id ?? '');
   const [categoryId, setCategoryId] = useState<string | null>(initial?.categoryId ?? null);
@@ -84,6 +86,13 @@ export function ExpenseForm({ title, members, me, currency, categories, initial,
       const parts = apportion(total, ordered.map(() => 1));
       let k = 0;
       return { ok: true, shares: members.map((m) => (among.includes(m.id) ? parts[k++] ?? 0 : 0)) };
+    }
+    if (mode === 'full') {
+      const others = members.filter((m) => m.id !== payer);
+      if (others.length === 0) return { ok: false, error: t('errPickPeople') };
+      const parts = apportion(total, others.map(() => 1));
+      let k = 0;
+      return { ok: true, shares: members.map((m) => (m.id === payer ? 0 : parts[k++] ?? 0)) };
     }
     if (mode === 'percent') {
       const p = percents.map(percentOf);
@@ -111,9 +120,10 @@ export function ExpenseForm({ title, members, me, currency, categories, initial,
   }
 
   const [newCat, setNewCat] = useState<string | null>(null);
+  const [newEmoji, setNewEmoji] = useState('🏷️');
   async function addCategory() {
     if (!onCreateCategory || newCat === null) return;
-    const id = await onCreateCategory(newCat);
+    const id = await onCreateCategory(newCat, newEmoji);
     if (id) { setCategoryId(id); setNewCat(null); }
   }
 
@@ -136,7 +146,7 @@ export function ExpenseForm({ title, members, me, currency, categories, initial,
     if (!r.ok) { setError(r.error); return; }
     const shares = members.map((m, i) => ({ member_id: m.id, share_base_minor: r.shares[i] ?? 0 })).filter((x) => x.share_base_minor > 0);
     setBusy(true);
-    const err = await onSubmit({ description: desc.trim(), amountMinor: total, paidBy: payer, categoryId, spentOn: iso, shares });
+    const err = await onSubmit({ description: desc.trim(), notes: notes.trim(), amountMinor: total, paidBy: payer, categoryId, spentOn: iso, shares });
     setBusy(false);
     if (err) setError(err);
   }
@@ -169,14 +179,16 @@ export function ExpenseForm({ title, members, me, currency, categories, initial,
 
       <Field label={t('description')} placeholder={`${t('eg')} Mercado`} value={desc} onChangeText={setDesc} />
 
+      <Field label={t('notes')} value={notes} onChangeText={setNotes} />
+
       <Text style={s.label}>{t('category')}</Text>
       <View style={s.wrap}>
         {categories.map((cat) => {
-          const ui = categoryUi(cat.name);
+          const ui = categoryUi(cat);
           const on = categoryId === cat.id;
           return (
             <Pressable key={cat.id} style={[s.pill, s.row, { gap: 6 }, on && s.pillOn]} onPress={() => setCategoryId(on ? null : cat.id)}>
-              <Ionicons name={ui.icon} size={16} color={on ? c.onAccent : c.accent} />
+              <Text style={{ fontSize: 16 }}>{ui.emoji}</Text>
               <Text style={[s.pillText, on && s.pillTextOn]}>{ui.label}</Text>
             </Pressable>
           );
@@ -188,6 +200,8 @@ export function ExpenseForm({ title, members, me, currency, categories, initial,
       ) : (
         <View style={s.card}>
           <Field label={t('catName')} value={newCat} onChangeText={setNewCat} autoFocus />
+          <Text style={s.label}>{t('pickEmoji')}</Text>
+          <EmojiPicker value={newEmoji} onChange={setNewEmoji} />
           <View style={s.row}>
             <Pill amber label={t('add')} onPress={addCategory} />
             <Pill label={t('cancel')} onPress={() => setNewCat(null)} />
@@ -209,7 +223,9 @@ export function ExpenseForm({ title, members, me, currency, categories, initial,
         <Pill label={t('splitEqual')} on={mode === 'equal'} onPress={() => switchMode('equal')} />
         <Pill label={t('splitPercent')} on={mode === 'percent'} onPress={() => switchMode('percent')} />
         <Pill label={t('splitExact')} on={mode === 'exact'} onPress={() => switchMode('exact')} />
+        <Pill label={t('splitFull')} on={mode === 'full'} onPress={() => switchMode('full')} />
       </View>
+      {mode === 'full' && <Text style={s.hint}>{t('splitFullHint')}</Text>}
 
       {mode === 'equal' && members.map((m) => {
         const on = among.includes(m.id);
@@ -259,6 +275,20 @@ export function ExpenseForm({ title, members, me, currency, categories, initial,
           )}
         </>
       )}
+
+      {(() => {
+        if (total === null) return null;
+        const r = computeShares();
+        if (!r.ok) return null;
+        const owes = members.map((m, i) => ({ m, v: r.shares[i] ?? 0 })).filter((x) => x.v > 0 && x.m.id !== payer);
+        return (
+          <View style={[s.card, { borderColor: c.accent }]}>
+            {owes.length === 0
+              ? <Text style={s.text}>{t('nobodyOwesPreview')}</Text>
+              : owes.map(({ m, v }) => <Text key={m.id} style={s.text}>{`→ ${who(m)} ${t('stayOwing')} ${fmt(v, currency)}`}</Text>)}
+          </View>
+        );
+      })()}
 
       {!!error && <Text style={s.error}>{error}</Text>}
       <Pressable style={[s.button, busy && s.disabled]} disabled={busy} onPress={submit}><Text style={s.buttonText}>{t('save')}</Text></Pressable>
