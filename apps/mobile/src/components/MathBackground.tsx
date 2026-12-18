@@ -15,15 +15,15 @@ const SYMBOLS: [string, number, number, number, number, boolean][] = [
 ];
 
 /** Fundo de símbolos matemáticos, atrás do conteúdo. */
-export function MathBackground() {
+export function MathBackground({ dim = 1 }: { dim?: number }) {
   const { c } = useTheme();
   return (
     <Svg style={StyleSheet.absoluteFill} viewBox="0 0 300 640" preserveAspectRatio="xMidYMid slice" pointerEvents="none">
       {SYMBOLS.map(([ch, x, y, size, rot, outline], i) => (
         <SvgText key={i} x={x} y={y} fontSize={size} fontWeight="700" textAnchor="middle"
           rotation={rot} origin={`${x}, ${y}`}
-          fill={outline ? 'none' : c.symbol} fillOpacity={outline ? 0 : c.symbolOpacity}
-          stroke={outline ? c.symbol : 'none'} strokeWidth={outline ? 2.8 : 0} strokeOpacity={c.symbolOpacity + 0.1}>
+          fill={outline ? 'none' : c.symbol} fillOpacity={outline ? 0 : c.symbolOpacity * dim}
+          stroke={outline ? c.symbol : 'none'} strokeWidth={outline ? 2.8 : 0} strokeOpacity={(c.symbolOpacity + 0.1) * dim}>
           {ch}
         </SvgText>
       ))}

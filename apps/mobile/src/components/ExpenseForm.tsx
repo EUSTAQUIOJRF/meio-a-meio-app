@@ -229,7 +229,7 @@ export function ExpenseForm({ title, members, me, currency, categories, initial,
   const who = (m: FormMember) => (m.id === me?.id ? t('you') : m.display_name);
 
   return (
-    <Screen>
+    <Screen dim={0.4}>
       <View style={s.between}>
         <Pressable onPress={onCancel} hitSlop={12}><Ionicons name="close" size={26} color={c.text} /></Pressable>
         <Text style={s.cardTitle}>{title}</Text>

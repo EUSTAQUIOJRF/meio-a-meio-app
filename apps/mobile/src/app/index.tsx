@@ -4,8 +4,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { CurrencyPicker } from '@/components/CurrencyPicker';
 import { Field } from '@/components/Field';
-import { LanguagePills } from '@/components/LanguagePills';
-import { Pill } from '@/components/Pill';
 import { Screen } from '@/components/Screen';
 import { useLang } from '@/lib/lang';
 import { deviceCurrency } from '@/lib/money';
@@ -19,7 +17,7 @@ export default function Home() {
   const router = useRouter();
   const s = useUi();
   useLang();
-  const { c, mode, setMode } = useTheme();
+  const { c } = useTheme();
   const [groups, setGroups] = useState<Group[] | null>(null);
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('');
@@ -75,15 +73,7 @@ export default function Home() {
       <Pressable style={s.button} onPress={() => setCreating(true)}><Text style={s.buttonText}>{t('newGroup')}</Text></Pressable>
       <Pressable onPress={() => router.push('/join')}><Text style={s.link}>{t('joinWithCode')}</Text></Pressable>
 
-      <Text style={s.h2}>{t('language')}</Text>
-      <LanguagePills />
-      <Text style={s.h2}>{t('appearance')}</Text>
-      <View style={s.wrap}>
-        <Pill label={t('themeSystem')} on={mode === 'system'} onPress={() => setMode('system')} />
-        <Pill label={t('themeLight')} on={mode === 'light'} onPress={() => setMode('light')} />
-        <Pill label={t('themeDark')} on={mode === 'dark'} onPress={() => setMode('dark')} />
-      </View>
-      <Pressable onPress={() => supabase.auth.signOut()}><Text style={s.link}>{t('signOut')}</Text></Pressable>
+      <Pressable onPress={() => router.push('/profile')}><Text style={s.link}>{t('profile')}</Text></Pressable>
     </Screen>
   );
 }

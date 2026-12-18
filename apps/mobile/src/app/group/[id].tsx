@@ -73,6 +73,8 @@ export default function GroupScreen() {
   const [curEdit, setCurEdit] = useState<string | null>(null);
   const [delGroup, setDelGroup] = useState(false);
   const [notice, setNotice] = useState('');
+  const [futOpen, setFutOpen] = useState(false);
+  const [statsFutOpen, setStatsFutOpen] = useState(false);
   const [statsPeriod, setStatsPeriod] = useState<string>(todayLocal().slice(0, 7));
   const [groupBy, setGroupBy] = useState<'list' | 'month' | 'segment'>('month');
   const [catDel, setCatDel] = useState<string | null>(null);
@@ -250,7 +252,7 @@ export default function GroupScreen() {
     const cat = categoryUi(categories.find((x) => x.id === detail.category_id));
     const parts = members.map((m) => ({ m, v: Number(detail.expense_shares.find((x) => x.member_id === m.id)?.share_base_minor ?? 0) })).filter((x) => x.v > 0);
     return (
-      <Screen>
+      <Screen dim={0.4}>
         <View style={s.between}>
           <Pressable onPress={() => { setDetail(null); setConfirmDel(false); }} hitSlop={12}><Ionicons name="arrow-back" size={24} color={c.text} /></Pressable>
           <Text style={s.cardTitle}>{t('details')}</Text>
@@ -343,6 +345,27 @@ export default function GroupScreen() {
     const segs = Array.from(seg.values()).sort((a, b) => b.total - a.total);
     return { count: list.length, total, paid, share, segs, max: segs[0]?.total ?? 0 };
   })();
+  function periodRows(list: string[], value: string, setValue: (v: string) => void, allLabel: string, open: boolean, setOpen: (b: boolean) => void) {
+    const past = list.filter((m) => m <= current);
+    const future = list.filter((m) => m > current).sort(); // do mais próximo ao mais distante
+    const futureSelected = value > current && value !== 'all';
+    return (
+      <>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, alignItems: 'center' }}>
+          <Pill label={allLabel} on={value === 'all'} onPress={() => setValue('all')} />
+          {past.map((m) => <Pill key={m} label={m === current ? `${t('thisMonth')} · ${monthLabel(m)}` : monthLabel(m)} on={value === m} onPress={() => setValue(m)} />)}
+          {future.length > 0 && (
+            <Pill label={`${futureSelected ? monthLabel(value) : `${t('futureMonths')} (${future.length})`} ${open ? '▴' : '▾'}`} on={futureSelected || open} onPress={() => setOpen(!open)} />
+          )}
+        </ScrollView>
+        {open && future.length > 0 && (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, alignItems: 'center' }}>
+            {future.map((m) => <Pill key={m} label={monthLabel(m)} on={value === m} onPress={() => { setValue(m); setOpen(false); }} />)}
+          </ScrollView>
+        )}
+      </>
+    );
+  }
   const statsMonths = Array.from(new Set([...expenses.map((x) => x.spent_on.slice(0, 7)), current])).sort().reverse();
   const viewExpenses = expenses.filter((x) => (view === 'settled') === isSettled(x));
   const months = Array.from(new Set([...viewExpenses.map((x) => x.spent_on.slice(0, 7)), ...(view === 'open' ? [current] : [])])).sort().reverse();
@@ -407,7 +430,7 @@ export default function GroupScreen() {
   );
 
   return (
-    <Screen footer={fab}>
+    <Screen footer={fab} dim={0.4}>
       <View style={s.between}>
         <Pressable onPress={() => goHome()} hitSlop={12}><Ionicons name="arrow-back" size={24} color={c.text} /></Pressable>
         <Pressable onPress={() => setTab('members')} hitSlop={12}><Ionicons name="person-add-outline" size={22} color={c.accent} /></Pressable>
@@ -453,10 +476,7 @@ export default function GroupScreen() {
             {categories.map((k) => { const ui = categoryUi(k); return <Pill key={k.id} label={`${ui.emoji} ${ui.label}`} on={catFilter === k.id} onPress={() => setCatFilter(catFilter === k.id ? null : k.id)} />; })}
             {catFilter === 'none' && <Pill label={`🧾 ${t('noCategory')}`} on onPress={() => setCatFilter(null)} />}
           </ScrollView>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, alignItems: 'center' }}>
-            <Pill label={view === 'open' ? t('periodAll') : t('allPeriods')} on={period === 'all'} onPress={() => setPeriod('all')} />
-            {months.map((m) => <Pill key={m} label={m === current ? `${t('thisMonth')} · ${monthLabel(m)}` : monthLabel(m)} on={period === m} onPress={() => setPeriod(m)} />)}
-          </ScrollView>
+          {periodRows(months, period, setPeriod, view === 'open' ? t('periodAll') : t('allPeriods'), futOpen, setFutOpen)}
           <View style={s.wrap}>
             <Pill label={t('byMonth')} on={groupBy === 'month'} onPress={() => setGroupBy('month')} />
             <Pill label={t('bySegment')} on={groupBy === 'segment'} onPress={() => setGroupBy('segment')} />
@@ -543,10 +563,7 @@ export default function GroupScreen() {
           {!!error && <Text style={s.error}>{error}</Text>}
 
           <Text style={s.h2}>{t('summary')}</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, alignItems: 'center' }}>
-            <Pill label={t('allPeriods')} on={statsPeriod === 'all'} onPress={() => setStatsPeriod('all')} />
-            {statsMonths.map((m) => <Pill key={m} label={m === current ? `${t('thisMonth')} · ${monthLabel(m)}` : monthLabel(m)} on={statsPeriod === m} onPress={() => setStatsPeriod(m)} />)}
-          </ScrollView>
+          {periodRows(statsMonths, statsPeriod, setStatsPeriod, t('allPeriods'), statsFutOpen, setStatsFutOpen)}
           {stats.count === 0 ? <Text style={s.hint}>{t('noData')}</Text> : (
             <>
               <View style={s.card}>
