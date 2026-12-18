@@ -19,7 +19,7 @@
 - ✅ **Preço:** **R$ 6,90 por mês** e **R$ 69,90 por ano**.
 - ✅ **Acesso:** e-mail com **código** enviado ao e-mail (sem senha).
 - ✅ **Custo zero ou próximo de zero no início** (seção 4.1), inclusive câmbio gratuito e armazenamento sem custo.
-- ✅ **Nome definitivo: 0a0** ("zero a zero"), escolhido em 15/12/2026. Lembra o placar de empate, o 50/50 e a soma zero. Identificador técnico dos apps: `com.eustaquiojrf.zeroazero` (o Android não aceita segmento começando por número). Pesquisa nas lojas feita pelo próprio usuário: nenhum app com esse nome. **Falta a pesquisa no INPI** (classes 9, 36, 42 e 35) e de domínio/redes. "Meio a Meio" continua só como nome do app antigo (PWA) do casal.
+- ✅ **Nome definitivo: 0a0** ("zero a zero"), escolhido em 15/12/2026. Lembra o placar de empate, o 50/50 e a soma zero. Identificador técnico dos apps: `br.app.zeroazero` (o Android não aceita segmento começando por número). Pesquisa nas lojas feita pelo próprio usuário: nenhum app com esse nome. **Falta a pesquisa no INPI** (classes 9, 36, 42 e 35) e de domínio/redes. "Meio a Meio" continua só como nome do app antigo (PWA) do casal.
 
 ## 1. Visão
 

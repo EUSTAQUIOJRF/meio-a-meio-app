@@ -8,7 +8,7 @@
     "scheme": "zeroazero",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "com.eustaquiojrf.zeroazero"
+      "bundleIdentifier": "br.app.zeroazero"
     },
     "android": {
       "adaptiveIcon": {
@@ -17,7 +17,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.eustaquiojrf.zeroazero"
+      "package": "br.app.zeroazero"
     },
     "web": {
       "favicon": "./assets/images/favicon.png"
