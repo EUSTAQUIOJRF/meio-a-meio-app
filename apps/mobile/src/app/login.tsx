@@ -7,10 +7,12 @@ import { ZeroLogo } from '@/components/ZeroLogo';
 import { useLang } from '@/lib/lang';
 import { supabase } from '@/lib/supabase';
 import { t } from '@/lib/i18n';
-import { useUi } from '@/lib/theme';
+import { Pill } from '@/components/Pill';
+import { useTheme, useUi } from '@/lib/theme';
 
 export default function Login() {
   const s = useUi();
+  const { mode, setMode } = useTheme();
   useLang();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -36,7 +38,14 @@ export default function Login() {
 
   return (
     <Screen center>
-      <View style={{ alignItems: 'center' }}><LanguagePills /></View>
+      <View style={{ alignItems: 'center', gap: 8 }}>
+        <LanguagePills />
+        <View style={[s.wrap, { justifyContent: 'center' }]}>
+          <Pill label={t('themeSystem')} on={mode === 'system'} onPress={() => setMode('system')} />
+          <Pill label={t('themeLight')} on={mode === 'light'} onPress={() => setMode('light')} />
+          <Pill label={t('themeDark')} on={mode === 'dark'} onPress={() => setMode('dark')} />
+        </View>
+      </View>
       <View style={{ alignItems: 'center', marginBottom: 8, gap: 6 }}>
         <ZeroLogo width={170} />
         <Text style={s.title}>{t('appName')}</Text>

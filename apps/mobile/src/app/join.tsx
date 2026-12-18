@@ -1,5 +1,5 @@
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Field } from '@/components/Field';
 import { Pill } from '@/components/Pill';
@@ -14,6 +14,7 @@ type Guest = { id: string; display_name: string };
 
 export default function Join() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ code?: string }>();
   const s = useUi();
   useLang();
   const [code, setCode] = useState('');
@@ -27,9 +28,9 @@ export default function Join() {
   /** Durante os testes (Expo Go) mostra também o erro técnico, para achar a causa. */
   const fail = (m: string) => (__DEV__ ? `${t('errGeneric')}\n[${m}]` : t('errGeneric'));
 
-  async function preview() {
+  async function preview(override?: string) {
     setBusy(true); setError('');
-    const { data, error: e } = await supabase.rpc('invite_preview', { p_code: normalizeCode(code) });
+    const { data, error: e } = await supabase.rpc('invite_preview', { p_code: normalizeCode(override ?? code) });
     setBusy(false);
     if (e) { setError(e.message.startsWith('INVALID') ? t('errInvite') : fail(e.message)); return; }
     setGroupName(data.group_name); setGuests(data.guests ?? []);
@@ -45,6 +46,11 @@ export default function Join() {
     router.replace(`/group/${data}`);
   }
 
+  useEffect(() => {
+    if (params.code) { setCode(String(params.code)); preview(String(params.code)); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.code]);
+
   function pick(g: Guest | null) {
     setClaim(g ? g.id : null);
     if (g) setName(g.display_name);
@@ -59,7 +65,7 @@ export default function Join() {
         <>
           <Field label={t('inviteCodeLabel')} hint={t('inviteCodeHint')} placeholder="abcd-1234-abcd-1234"
             autoCapitalize="none" autoCorrect={false} value={code} onChangeText={setCode} />
-          <Pressable style={[s.button, (busy || !codeOk) && s.disabled]} disabled={busy || !codeOk} onPress={preview}>
+          <Pressable style={[s.button, (busy || !codeOk) && s.disabled]} disabled={busy || !codeOk} onPress={() => preview()}>
             <Text style={s.buttonText}>{t('continue')}</Text>
           </Pressable>
         </>

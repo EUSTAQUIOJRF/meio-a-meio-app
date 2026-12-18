@@ -13,7 +13,7 @@ import { Screen } from '@/components/Screen';
 import { ZeroLogo } from '@/components/ZeroLogo';
 import { deliverBackup } from '@/lib/backup';
 import { categoryUi } from '@/lib/categories';
-import { prettyCode } from '@/lib/invite';
+import { inviteLink, prettyCode } from '@/lib/invite';
 import { fmt, formatDate, monthLabel, todayLocal } from '@/lib/money';
 import { useLang } from '@/lib/lang';
 import { useSession } from '@/lib/session';
@@ -195,7 +195,7 @@ export default function GroupScreen() {
   }
 
   async function shareInvite() {
-    try { await Share.share({ message: `${t('inviteMsg')} ${prettyCode(inviteCode)}` }); } catch { /* cancelou */ }
+    try { await Share.share({ message: `${t('inviteMsg')} ${prettyCode(inviteCode)}\n${t('inviteLinkMsg')} ${inviteLink(inviteCode)}` }); } catch { /* cancelou */ }
   }
 
   async function settle(from: string, to: string, amountMinor: number) {
@@ -774,6 +774,7 @@ export default function GroupScreen() {
               <Text selectable style={s.code}>{prettyCode(inviteCode)}</Text>
               <Text style={s.hint}>{t('inviteValid')}</Text>
               <Pressable style={[s.button, { marginTop: 10 }]} onPress={shareInvite}><Text style={s.buttonText}>{t('inviteShare')}</Text></Pressable>
+              <Pressable onPress={() => copy('invite', inviteLink(inviteCode))}><Text style={s.link}>{copied === 'invite' ? t('pixCopied') : t('inviteCopyLink')}</Text></Pressable>
             </View>
           )}
           <View style={{ height: 80 }} />

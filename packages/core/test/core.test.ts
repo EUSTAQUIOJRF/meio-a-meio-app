@@ -68,3 +68,29 @@ describe("parcelas", () => {
     expect(() => installmentDates("2026-01-01", 61)).toThrow();
   });
 });
+
+describe("simplifyDebts: menos transferências", () => {
+  it("separa grupos de soma zero (3 pagamentos em vez de 4)", () => {
+    const net = { a: 600, b: -400, c: -200, d: 500, e: -500 };
+    const out = simplifyDebts(net);
+    expect(out.length).toBe(3);
+    const bal: Record<string, number> = { ...net };
+    for (const t of out) { bal[t.from]! += t.amountMinor; bal[t.to]! -= t.amountMinor; }
+    expect(Object.values(bal).every((v) => v === 0)).toBe(true);
+  });
+  it("sempre zera os saldos e nunca usa mais pagamentos que o guloso", () => {
+    let seed = 7;
+    const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+    for (let k = 0; k < 200; k++) {
+      const n = 2 + Math.floor(rnd() * 8);
+      const vals = Array.from({ length: n - 1 }, () => Math.round((rnd() - 0.5) * 2000));
+      vals.push(-vals.reduce((a, b) => a + b, 0));
+      const net = Object.fromEntries(vals.map((v, i) => ["m" + i, v]));
+      const out = simplifyDebts(net);
+      const bal: Record<string, number> = { ...net };
+      for (const t of out) { bal[t.from]! += t.amountMinor; bal[t.to]! -= t.amountMinor; }
+      expect(Object.values(bal).every((v) => v === 0)).toBe(true);
+      expect(out.length).toBeLessThanOrEqual(vals.filter((v) => v !== 0).length - 1 || 0);
+    }
+  });
+});

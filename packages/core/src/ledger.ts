@@ -104,7 +104,7 @@ export function netBalances(entries: readonly Entry[], today: string): Record<Me
 }
 
 /** Quem paga quem com o menor número de transferências (guloso: maior devedor paga o maior credor). */
-export function simplifyDebts(net: Record<MemberId, Minor>): { from: MemberId; to: MemberId; amountMinor: Minor }[] {
+function greedyDebts(net: Record<MemberId, Minor>): { from: MemberId; to: MemberId; amountMinor: Minor }[] {
   const cred = Object.entries(net).filter(([, v]) => v > 0).map(([id, v]) => ({ id, v })).sort((a, b) => b.v - a.v || a.id.localeCompare(b.id));
   const debt = Object.entries(net).filter(([, v]) => v < 0).map(([id, v]) => ({ id, v: -v })).sort((a, b) => b.v - a.v || a.id.localeCompare(b.id));
   const out: { from: MemberId; to: MemberId; amountMinor: Minor }[] = [];
@@ -117,5 +117,45 @@ export function simplifyDebts(net: Record<MemberId, Minor>): { from: MemberId; t
     if (d.v === 0) i++;
     if (c.v === 0) j++;
   }
+  return out;
+}
+
+/**
+ * Menor número de transferências: separa as pessoas no maior número possível de grupos cuja soma de saldos é zero
+ * (cada grupo de k pessoas se resolve com k-1 pagamentos) e resolve cada grupo pelo método guloso.
+ * Exato para até 16 pessoas com saldo; acima disso usa só o método guloso.
+ */
+export function simplifyDebts(net: Record<MemberId, Minor>): { from: MemberId; to: MemberId; amountMinor: Minor }[] {
+  const ids = Object.keys(net).filter((id) => net[id] !== 0).sort();
+  const n = ids.length;
+  if (n < 4 || n > 16) return greedyDebts(net);
+  const sum = new Array<number>(1 << n).fill(0);
+  for (let m = 1; m < 1 << n; m++) {
+    const low = m & -m;
+    sum[m] = sum[m ^ low]! + net[ids[31 - Math.clz32(low)]!]!;
+  }
+  const dp = new Array<number>(1 << n).fill(0);
+  const from = new Array<number>(1 << n).fill(0);
+  for (let m = 1; m < 1 << n; m++) {
+    let best = -1, pick = 0;
+    for (let i = 0; i < n; i++) {
+      if (!(m & (1 << i))) continue;
+      const v = dp[m ^ (1 << i)]!;
+      if (v > best) { best = v; pick = i; }
+    }
+    dp[m] = best + (sum[m] === 0 ? 1 : 0);
+    from[m] = pick;
+  }
+  if (dp[(1 << n) - 1]! <= 1) return greedyDebts(net);
+  // reconstrói a cadeia de prefixos; cada soma zero fecha um grupo
+  const groups: string[][] = [];
+  let cur: string[] = [];
+  for (let m = (1 << n) - 1; m > 0;) {
+    cur.push(ids[from[m]!]!);
+    m ^= 1 << from[m]!;
+    if (sum[m] === 0) { groups.push(cur); cur = []; }
+  }
+  const out: { from: MemberId; to: MemberId; amountMinor: Minor }[] = [];
+  for (const g of groups) out.push(...greedyDebts(Object.fromEntries(g.map((id) => [id, net[id]!]))));
   return out;
 }
