@@ -122,7 +122,8 @@ export default function GroupScreen() {
   const me = members.find((x) => x.user_id === session?.user.id);
   const nameOf = (mid: string) => (mid === me?.id ? t('you') : members.find((x) => x.id === mid)?.display_name ?? '?');
   const net = Object.fromEntries(balances.map((b) => [b.member_id, Number(b.net_minor)]));
-  const debts = simplifyDebts(net);
+  const debts = simplifyDebts(net, usage?.plan === 'premium');
+  const savedByPremium = usage?.plan === 'premium' ? 0 : debts.length - simplifyDebts(net, true).length;
   const myNet = me ? net[me.id] ?? 0 : 0;
 
   async function openForm() {
@@ -609,6 +610,7 @@ export default function GroupScreen() {
               </View>
             );
           })}
+          {savedByPremium > 0 && <Text style={s.hint}>{`⭐ ${t('fewerPremium')} ${savedByPremium}.`}</Text>}
           {debts.length === 0 && <Text style={s.hint}>{`${t('nobodyOwes')} ${name}.`}</Text>}
           {!!error && <Text style={s.error}>{error}</Text>}
 

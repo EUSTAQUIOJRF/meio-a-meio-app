@@ -78,6 +78,10 @@ describe("simplifyDebts: menos transferências", () => {
     for (const t of out) { bal[t.from]! += t.amountMinor; bal[t.to]! -= t.amountMinor; }
     expect(Object.values(bal).every((v) => v === 0)).toBe(true);
   });
+  it("optimize=false usa o método guloso (mais pagamentos)", () => {
+    const net = { a: 600, b: -400, c: -200, d: 500, e: -500 };
+    expect(simplifyDebts(net, false).length).toBeGreaterThan(simplifyDebts(net, true).length);
+  });
   it("sempre zera os saldos e nunca usa mais pagamentos que o guloso", () => {
     let seed = 7;
     const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;

@@ -124,8 +124,10 @@ function greedyDebts(net: Record<MemberId, Minor>): { from: MemberId; to: Member
  * Menor número de transferências: separa as pessoas no maior número possível de grupos cuja soma de saldos é zero
  * (cada grupo de k pessoas se resolve com k-1 pagamentos) e resolve cada grupo pelo método guloso.
  * Exato para até 16 pessoas com saldo; acima disso usa só o método guloso.
+ * Com optimize=false usa sempre o método guloso (plano grátis).
  */
-export function simplifyDebts(net: Record<MemberId, Minor>): { from: MemberId; to: MemberId; amountMinor: Minor }[] {
+export function simplifyDebts(net: Record<MemberId, Minor>, optimize = true): { from: MemberId; to: MemberId; amountMinor: Minor }[] {
+  if (!optimize) return greedyDebts(net);
   const ids = Object.keys(net).filter((id) => net[id] !== 0).sort();
   const n = ids.length;
   if (n < 4 || n > 16) return greedyDebts(net);

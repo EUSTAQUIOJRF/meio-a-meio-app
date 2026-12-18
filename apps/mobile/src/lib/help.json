@@ -66,7 +66,7 @@
    "body": [
     "O card no topo mostra quanto você deve ou tem a receber. Toque em Acertar quando o pagamento for feito.",
     "Ao acertar, as despesas antigas saem da tela principal e vão para Acertadas, onde também fica o histórico de acertos. Errou? Use Desfazer no histórico.",
-    "O app já calcula o menor número de pagamentos entre as pessoas."
+    "O app calcula os pagamentos entre as pessoas. No premium, em grupos com mais de 3 pessoas, ele encontra o menor número possível de pagamentos."
    ]
   },
   {
@@ -107,7 +107,7 @@
    "title": "Plano grátis e premium",
    "body": [
     "Grátis: até 3 lançamentos de despesa por dia, grupos e pessoas sem limite, Pix, categorias e resumo.",
-    "Premium: lançamentos ilimitados, parcelas, outras moedas e exportação de backup."
+    "Premium: lançamentos ilimitados, parcelas, outras moedas, backup e menos transferências em grupos com mais de 3 pessoas."
    ]
   },
   {
@@ -186,7 +186,7 @@
    "body": [
     "The card at the top shows how much you owe or are owed. Tap Settle when the payment is made.",
     "When you settle, older expenses leave the main screen and go to Settled, where the settlement history also lives. Made a mistake? Use Undo in the history.",
-    "The app already works out the fewest payments between people."
+    "The app works out the payments between people. With premium, in groups of more than 3 people, it finds the fewest payments possible."
    ]
   },
   {
@@ -227,7 +227,7 @@
    "title": "Free and premium",
    "body": [
     "Free: up to 3 expense entries per day, unlimited groups and people, Pix, categories and summary.",
-    "Premium: unlimited entries, installments, other currencies and backup export."
+    "Premium: unlimited entries, installments, other currencies, backup export and fewer transfers in groups of more than 3 people."
    ]
   },
   {

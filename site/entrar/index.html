@@ -1,0 +1,17 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Convite — 0a0</title><style>body{font-family:system-ui,-apple-system,sans-serif;margin:0;background:#0b1512;color:#e6f4f1;line-height:1.5}main{max-width:480px;margin:0 auto;padding:32px 20px;text-align:center}h1{color:#5eead4;margin:8px 0}.z{font-size:64px;font-weight:800;color:#FCD34D}a.b,button.b{display:block;width:100%;box-sizing:border-box;background:#14B8A6;color:#06201c;font-weight:700;font-size:17px;border:0;border-radius:14px;padding:14px;margin:12px 0;text-decoration:none;cursor:pointer}.c{background:#12241f;border:1px solid #1f3b34;border-radius:14px;padding:14px;font-size:22px;letter-spacing:1px;font-weight:800;color:#5eead4}small{color:#8fb3ab}</style></head><body><main>
+<div class="z">0a0</div><h1 id="t">Você foi convidado!</h1>
+<p id="p">Abra o app 0a0 para entrar no grupo.</p>
+<div class="c" id="code" hidden></div>
+<a class="b" id="open" href="#">Abrir no app</a>
+<button class="b" id="copy" hidden>Copiar código</button>
+<p><small>Ainda não tem o app? Instale o 0a0 e depois volte a tocar neste link, ou use o código em <b>Entrar com código</b>.</small></p>
+<script>
+var c=(new URLSearchParams(location.search).get('code')||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+var en=(navigator.language||'').indexOf('en')===0;
+if(en){document.documentElement.lang='en';t.textContent="You've been invited!";p.textContent='Open the 0a0 app to join the group.';open.textContent='Open in app';copy.textContent='Copy code'}
+if(c){var pretty=c.match(/.{1,4}/g).join('-');code.hidden=false;code.textContent=pretty;copy.hidden=false;
+ open.href='zeroazero://join?code='+c;
+ copy.onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(pretty);copy.textContent=en?'Copied ✓':'Copiado ✓'};
+ setTimeout(function(){location.href='zeroazero://join?code='+c},400)}
+else{open.hidden=true}
+</script></main></body></html>

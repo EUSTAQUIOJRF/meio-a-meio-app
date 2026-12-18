@@ -7,7 +7,8 @@ export const normalizeCode = (text: string): string => text.toLowerCase().replac
 import * as Linking from 'expo-linking';
 
 /** Link que abre o app direto na tela de entrada com o código preenchido. */
-export const inviteLink = (code: string): string => Linking.createURL('join', { queryParams: { code } });
+export const inviteLink = (code: string): string =>
+  __DEV__ ? Linking.createURL('join', { queryParams: { code } }) : `https://zeroazero.app.br/entrar/?code=${code}`;
 
 /** Código vindo de um link aberto antes do login; usado depois que a pessoa entra. */
 let pending: string | null = null;
