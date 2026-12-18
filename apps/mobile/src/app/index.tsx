@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -9,6 +10,7 @@ import { useLang } from '@/lib/lang';
 import { deviceCurrency } from '@/lib/money';
 import { supabase } from '@/lib/supabase';
 import { t } from '@/lib/i18n';
+import { WELCOME_KEY } from '@/lib/welcome';
 import { useTheme, useUi } from '@/lib/theme';
 
 type Group = { id: string; name: string; base_currency: string };
@@ -28,8 +30,12 @@ export default function Home() {
   const load = useCallback(async () => {
     const { data, error: e } = await supabase.from('groups').select('id,name,base_currency').order('created_at');
     if (e) setError(t('errGeneric'));
-    else setGroups(data ?? []);
-  }, []);
+    else {
+      setGroups(data ?? []);
+      // primeiro uso (sem grupos e sem ter visto o guia): mostra as boas-vindas uma vez
+      if ((data ?? []).length === 0 && !(await AsyncStorage.getItem(WELCOME_KEY))) router.push('/welcome');
+    }
+  }, [router]);
   // recarrega sempre que a tela volta ao foco (ex.: depois de importar ou criar grupo em outra tela)
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
