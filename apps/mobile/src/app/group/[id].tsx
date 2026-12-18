@@ -32,7 +32,8 @@ type Expense = {
 type Category = { id: string; name: string; emoji: string | null };
 type Settlement = { id: string; from_member: string; to_member: string; amount_base_minor: number; settled_on: string; created_at: string };
 type Balance = { member_id: string; net_minor: number };
-type Tab = 'expenses' | 'balances' | 'members';
+type Tab = 'expenses' | 'balances' | 'members' | 'activity';
+type Act = { id: string; actor: string | null; kind: string; created_at: string; data: { description?: string; amount_base_minor?: number; series_total?: number | null; from?: string; to?: string } };
 
 function errorKey(message: string): Key {
   if (message.startsWith('DAILY_LIMIT')) return 'errLimit';
@@ -70,6 +71,8 @@ export default function GroupScreen() {
   const [pixKeys, setPixKeys] = useState<Record<string, string>>({});
   const [pixOpen, setPixOpen] = useState<number | null>(null);
   const [copied, setCopied] = useState('');
+  const [acts, setActs] = useState<Act[] | null>(null);
+  const [undo, setUndo] = useState<{ ids: string[]; label: string } | null>(null);
   const [guestPix, setGuestPix] = useState<{ id: string; type: PixKeyType; text: string; msg: string } | null>(null);
   const [backupMsg, setBackupMsg] = useState('');
   const [undoId, setUndoId] = useState<string | null>(null);
@@ -105,7 +108,7 @@ export default function GroupScreen() {
     ]);
     supabase.rpc('group_pix', { p_group: id }).then(({ data }) => {
       const map: Record<string, string> = {};
-      for (const r of (data ?? []) as { member_id: string; pix_key: string }[]) map[r.member_id] = r.pix_key;
+      for (const r of (Array.isArray(data) ? data : []) as { member_id: string; pix_key: string }[]) map[r.member_id] = r.pix_key;
       setPixKeys(map);
     });
     if (g.error || m.error || e.error || b.error || cats.error || st.error) { setError(t('errGeneric')); return; }
@@ -151,19 +154,42 @@ export default function GroupScreen() {
     return '';
   }
 
+  useEffect(() => {
+    if (tab !== 'activity') return;
+    supabase.from('activity').select('id, actor, kind, created_at, data').eq('group_id', id).order('created_at', { ascending: false }).limit(100)
+      .then(({ data }) => setActs((data ?? []) as Act[]));
+  }, [tab, id, expenses.length]);
+
   async function removeExpense(eid: string) {
     const { error: e } = await supabase.rpc('delete_expense', { p_id: eid });
     setConfirmDel(false); setDetail(null);
+    if (e) setError(t(errorKey(e.message))); else { offerUndo([eid], t('expenseDeleted')); load(); }
+  }
+
+  const [undoTimer, setUndoTimer] = useState<ReturnType<typeof setTimeout> | null>(null);
+  function offerUndo(ids: string[], label: string) {
+    if (undoTimer) clearTimeout(undoTimer);
+    setUndo({ ids, label });
+    setUndoTimer(setTimeout(() => setUndo(null), 8000));
+  }
+  async function doUndo() {
+    if (!undo) return;
+    const { ids } = undo;
+    setUndo(null);
+    const { error: e } = await supabase.rpc('restore_expenses', { p_ids: ids });
     if (e) setError(t(errorKey(e.message))); else load();
   }
 
   async function removeSeries(seriesId: string) {
     const ids = expenses.filter((x) => x.series_id === seriesId).map((x) => x.id);
     setConfirmDel(false); setDetail(null);
+    const done: string[] = [];
     for (const eid of ids) {
       const { error: e } = await supabase.rpc('delete_expense', { p_id: eid });
       if (e) { setError(t(errorKey(e.message))); break; }
+      done.push(eid);
     }
+    if (done.length) offerUndo(done, done.length > 1 ? t('expensesDeleted') : t('expenseDeleted'));
     load();
   }
 
@@ -446,6 +472,13 @@ export default function GroupScreen() {
     );
   };
   const fab = (
+    <View>
+      {undo && (
+        <View style={[s.between, { backgroundColor: c.text, marginHorizontal: 12, marginBottom: 8, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 14 }]}>
+          <Text style={{ color: c.bg, fontWeight: '600' }}>{undo.label}</Text>
+          <Pressable hitSlop={10} onPress={doUndo}><Text style={{ color: c.accent, fontWeight: '800' }}>{t('undo')}</Text></Pressable>
+        </View>
+      )}
     <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: c.surface, borderTopWidth: 1, borderColor: c.border, paddingHorizontal: 8, paddingTop: 4 }}>
       {navItem('expenses', 'receipt-outline', t('expenses'))}
       {navItem('balances', 'pie-chart-outline', t('summary'))}
@@ -456,13 +489,17 @@ export default function GroupScreen() {
       {navItem('members', 'settings-outline', t('settings'))}
       {navItem('groups', 'albums-outline', t('navGroups'))}
     </View>
+    </View>
   );
 
   return (
     <Screen footer={fab} dim={0.4}>
       <View style={s.between}>
         <Pressable onPress={() => goHome()} hitSlop={12}><Ionicons name="arrow-back" size={24} color={c.text} /></Pressable>
-        <Pressable onPress={() => setTab('members')} hitSlop={12}><Ionicons name="person-add-outline" size={22} color={c.accent} /></Pressable>
+        <View style={s.row}>
+          <Pressable onPress={() => setTab('activity')} hitSlop={12} accessibilityLabel={t('activity')}><Ionicons name="time-outline" size={24} color={c.accent} /></Pressable>
+          <Pressable onPress={() => setTab('members')} hitSlop={12}><Ionicons name="person-add-outline" size={22} color={c.accent} /></Pressable>
+        </View>
       </View>
 
       <View style={s.row}>
@@ -661,6 +698,32 @@ export default function GroupScreen() {
             </>
           )}
           <View style={{ height: 80 }} />
+        </>
+      )}
+
+      {tab === 'activity' && (
+        <>
+          <Text style={s.h2}>{t('activity')}</Text>
+          {acts && acts.length === 0 && <Text style={s.hint}>{t('activityEmpty')}</Text>}
+          {(acts ?? []).map((a) => {
+            const who = members.find((m) => m.user_id && m.user_id === a.actor)?.display_name ?? t('someone');
+            const d = a.data;
+            const amount = d.amount_base_minor !== undefined ? fmt(d.amount_base_minor, currency) : '';
+            const verb = ({ expense_added: t('actAdded'), expense_edited: t('actEdited'), expense_deleted: t('actDeleted'), expense_restored: t('actRestored'), settled: t('actSettled'), settle_undone: t('actUndone') } as Record<string, string>)[a.kind] ?? a.kind;
+            const icon = ({ expense_added: 'add-circle-outline', expense_edited: 'create-outline', expense_deleted: 'trash-outline', expense_restored: 'arrow-undo-outline', settled: 'checkmark-done-outline', settle_undone: 'arrow-undo-outline' } as Record<string, keyof typeof Ionicons.glyphMap>)[a.kind] ?? 'ellipse-outline';
+            const what = a.kind.startsWith('settle') ? `${nameOf(d.from ?? '')} → ${nameOf(d.to ?? '')}` : `${d.description ?? ''}${d.series_total && d.series_total > 1 ? ` (${d.series_total}x)` : ''}`;
+            const dt = new Date(a.created_at);
+            const stamp = `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+            return (
+              <View key={a.id} style={[s.card, s.row]}>
+                <View style={s.tile}><Ionicons name={icon} size={20} color={c.accent} /></View>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.text}><Text style={{ fontWeight: '800' }}>{who}</Text>{` ${verb} `}<Text style={{ fontWeight: '700' }}>{what}</Text></Text>
+                  <Text style={s.hint}>{`${stamp}${amount ? ` · ${amount}` : ''}`}</Text>
+                </View>
+              </View>
+            );
+          })}
         </>
       )}
 
