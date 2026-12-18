@@ -22,11 +22,11 @@ type Member = { id: string; display_name: string; user_id: string | null };
 type Share_ = { member_id: string; share_base_minor: number };
 type Expense = {
   id: string; description: string; amount_minor: number; amount_base_minor: number;
-  paid_by: string; spent_on: string; category_id: string | null; notes: string; version: number;
+  paid_by: string; spent_on: string; created_at: string; category_id: string | null; notes: string; version: number;
   expense_shares: Share_[];
 };
 type Category = { id: string; name: string; emoji: string | null };
-type Settlement = { id: string; from_member: string; to_member: string; amount_base_minor: number; settled_on: string };
+type Settlement = { id: string; from_member: string; to_member: string; amount_base_minor: number; settled_on: string; created_at: string };
 type Balance = { member_id: string; net_minor: number };
 type Tab = 'expenses' | 'balances' | 'members';
 
@@ -65,7 +65,8 @@ export default function GroupScreen() {
   const [undoId, setUndoId] = useState<string | null>(null);
   const [catEdit, setCatEdit] = useState<{ id: string | null; name: string; emoji: string } | null>(null);
   const [catFilter, setCatFilter] = useState<string | null>(null); // id da categoria, 'none' = sem categoria
-  const [period, setPeriod] = useState<string>('all'); // 'all' ou 'AAAA-MM'
+  const [period, setPeriod] = useState<string>(todayLocal().slice(0, 7)); // 'all' ou 'AAAA-MM' (padrão: mês atual)
+  const [view, setView] = useState<'open' | 'settled'>('open');
   const [groupBy, setGroupBy] = useState<'list' | 'month' | 'segment'>('month');
   const [catDel, setCatDel] = useState<string | null>(null);
   // telas de despesa
@@ -80,11 +81,11 @@ export default function GroupScreen() {
       supabase.from('groups').select('name,base_currency').eq('id', id).single(),
       supabase.from('group_members').select('id,display_name,user_id').eq('group_id', id).order('seq'),
       supabase.from('expenses')
-        .select('id,description,amount_minor,amount_base_minor,paid_by,spent_on,category_id,notes,version,expense_shares(member_id,share_base_minor)')
+        .select('id,description,amount_minor,amount_base_minor,paid_by,spent_on,created_at,category_id,notes,version,expense_shares(member_id,share_base_minor)')
         .eq('group_id', id).is('deleted_at', null).order('spent_on', { ascending: false }).order('created_at', { ascending: false }),
       supabase.rpc('get_balances', { p_group: id }),
       supabase.from('categories').select('id,name,emoji').eq('group_id', id),
-      supabase.from('settlements').select('id,from_member,to_member,amount_base_minor,settled_on').eq('group_id', id).is('deleted_at', null).order('settled_on', { ascending: false }).order('created_at', { ascending: false }),
+      supabase.from('settlements').select('id,from_member,to_member,amount_base_minor,settled_on,created_at').eq('group_id', id).is('deleted_at', null).order('settled_on', { ascending: false }).order('created_at', { ascending: false }),
     ]);
     if (g.error || m.error || e.error || b.error || cats.error || st.error) { setError(t('errGeneric')); return; }
     setName(g.data.name); setCurrency(g.data.base_currency);
@@ -254,8 +255,32 @@ export default function GroupScreen() {
   // ---------- grupo ----------
   const q = query.trim().toLowerCase();
   const qNum = q.replace(',', '.');
-  const months = Array.from(new Set(expenses.map((x) => x.spent_on.slice(0, 7)))).sort().reverse();
-  const shown = expenses.filter((x) => {
+  // Ciclo de acerto: o último acerto depois do qual todo mundo ficou zerado. Tudo lançado até ali é "acertado".
+  const cutoff = (() => {
+    const sorted = settlements.slice().sort((x, y) => (x.created_at < y.created_at ? -1 : 1));
+    let last: Settlement | null = null;
+    for (const st of sorted) {
+      const net: Record<string, number> = {};
+      const add = (m: string, v: number) => { net[m] = (net[m] ?? 0) + v; };
+      for (const x of expenses) {
+        if (x.created_at > st.created_at || x.spent_on > st.settled_on) continue;
+        add(x.paid_by, Number(x.amount_base_minor));
+        for (const sh of x.expense_shares) add(sh.member_id, -Number(sh.share_base_minor));
+      }
+      for (const y of sorted) {
+        if (y.created_at > st.created_at) continue;
+        add(y.from_member, Number(y.amount_base_minor)); add(y.to_member, -Number(y.amount_base_minor));
+      }
+      if (Object.values(net).every((v) => v === 0)) last = st;
+    }
+    return last;
+  })();
+  const isSettled = (x: Expense) => !!cutoff && x.created_at <= cutoff.created_at && x.spent_on <= cutoff.settled_on;
+  const current = todayLocal().slice(0, 7);
+  const viewExpenses = expenses.filter((x) => (view === 'settled') === isSettled(x));
+  const months = Array.from(new Set([...viewExpenses.map((x) => x.spent_on.slice(0, 7)), ...(view === 'open' ? [current] : [])])).sort().reverse();
+  const hiddenOpen = view === 'open' && period !== 'all' ? viewExpenses.filter((x) => x.spent_on.slice(0, 7) !== period).length : 0;
+  const shown = viewExpenses.filter((x) => {
     if (period !== 'all' && x.spent_on.slice(0, 7) !== period) return false;
     if (catFilter === 'none' ? x.category_id !== null : catFilter !== null && x.category_id !== catFilter) return false;
     if (!q) return true;
@@ -352,22 +377,52 @@ export default function GroupScreen() {
             <Ionicons name="search" size={18} color={c.muted} style={{ marginLeft: 12 }} />
             <TextInput style={s.input} placeholder={t('searchFull')} placeholderTextColor={c.muted} selectionColor={c.accent} value={query} onChangeText={setQuery} />
           </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+          <View style={s.wrap}>
+            <Pill label={t('viewOpen')} on={view === 'open'} onPress={() => { setView('open'); setPeriod(current); }} />
+            <Pill label={t('viewSettled')} on={view === 'settled'} onPress={() => { setView('settled'); setPeriod('all'); }} />
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, alignItems: 'center' }}>
             <Pill label={t('all')} on={catFilter === null} onPress={() => setCatFilter(null)} />
             {categories.map((k) => { const ui = categoryUi(k); return <Pill key={k.id} label={`${ui.emoji} ${ui.label}`} on={catFilter === k.id} onPress={() => setCatFilter(catFilter === k.id ? null : k.id)} />; })}
+          </ScrollView>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, alignItems: 'center' }}>
+            <Pill label={view === 'open' ? t('periodAll') : t('allPeriods')} on={period === 'all'} onPress={() => setPeriod('all')} />
+            {months.map((m) => <Pill key={m} label={m === current ? `${t('thisMonth')} · ${monthLabel(m)}` : monthLabel(m)} on={period === m} onPress={() => setPeriod(m)} />)}
           </ScrollView>
           <View style={s.wrap}>
             <Pill label={t('byMonth')} on={groupBy === 'month'} onPress={() => setGroupBy('month')} />
             <Pill label={t('bySegment')} on={groupBy === 'segment'} onPress={() => setGroupBy('segment')} />
             <Pill label={t('byList')} on={groupBy === 'list'} onPress={() => setGroupBy('list')} />
           </View>
-          {months.length > 1 && (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-              <Pill label={t('allPeriods')} on={period === 'all'} onPress={() => setPeriod('all')} />
-              {months.map((m) => <Pill key={m} label={monthLabel(m)} on={period === m} onPress={() => setPeriod(m)} />)}
-            </ScrollView>
+          {hiddenOpen > 0 && <Text style={s.hint}>{`${t('openElsewhere')} (${hiddenOpen}). ${t('openElsewhereHint')}`}</Text>}
+          {view === 'settled' && settlements.length > 0 && (
+            <>
+              <Text style={s.h2}>{t('history')}</Text>
+              {settlements.map((x) => (
+                <View key={x.id} style={[s.card, { gap: 8 }]}>
+                  <View style={s.between}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={s.cardTitle}>{`${nameOf(x.from_member)} ${t('paidTo')} ${nameOf(x.to_member)}`}</Text>
+                      <Text style={s.cardSub}>{formatDate(x.settled_on)}</Text>
+                    </View>
+                    <Text style={s.cardTitle}>{fmt(Number(x.amount_base_minor), currency)}</Text>
+                  </View>
+                  {undoId === x.id ? (
+                    <View style={{ gap: 8 }}>
+                      <Text style={s.hint}>{t('confirmUndo')}</Text>
+                      <View style={s.row}>
+                        <Pressable style={[s.pill, { borderColor: c.neg }]} onPress={() => undoSettlement(x.id)}><Text style={[s.pillText, { color: c.neg }]}>{t('yesUndo')}</Text></Pressable>
+                        <Pill label={t('cancel')} onPress={() => setUndoId(null)} />
+                      </View>
+                    </View>
+                  ) : (
+                    <Pressable onPress={() => setUndoId(x.id)}><Text style={[s.link, { color: c.neg }]}>{t('undo')}</Text></Pressable>
+                  )}
+                </View>
+              ))}
+            </>
           )}
-          {shown.length === 0 && <Text style={s.hint}>{t('noExpenses')}</Text>}
+          {shown.length === 0 && <Text style={s.hint}>{view === 'open' ? t('noOpen') : t('noSettledYet')}</Text>}
           {sections.map((sec) => (
             <View key={sec.key} style={{ gap: 10 }}>
               {!!sec.title && (
@@ -417,33 +472,6 @@ export default function GroupScreen() {
           ))}
           {debts.length === 0 && <Text style={s.hint}>{`${t('nobodyOwes')} ${name}.`}</Text>}
           {!!error && <Text style={s.error}>{error}</Text>}
-          {settlements.length > 0 && (
-            <>
-              <Text style={s.h2}>{t('history')}</Text>
-              {settlements.map((x) => (
-                <View key={x.id} style={[s.card, { gap: 8 }]}>
-                  <View style={s.between}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={s.cardTitle}>{`${nameOf(x.from_member)} ${t('paidTo')} ${nameOf(x.to_member)}`}</Text>
-                      <Text style={s.cardSub}>{formatDate(x.settled_on)}</Text>
-                    </View>
-                    <Text style={s.cardTitle}>{fmt(Number(x.amount_base_minor), currency)}</Text>
-                  </View>
-                  {undoId === x.id ? (
-                    <View style={{ gap: 8 }}>
-                      <Text style={s.hint}>{t('confirmUndo')}</Text>
-                      <View style={s.row}>
-                        <Pressable style={[s.pill, { borderColor: c.neg }]} onPress={() => undoSettlement(x.id)}><Text style={[s.pillText, { color: c.neg }]}>{t('yesUndo')}</Text></Pressable>
-                        <Pill label={t('cancel')} onPress={() => setUndoId(null)} />
-                      </View>
-                    </View>
-                  ) : (
-                    <Pressable onPress={() => setUndoId(x.id)}><Text style={[s.link, { color: c.neg }]}>{t('undo')}</Text></Pressable>
-                  )}
-                </View>
-              ))}
-            </>
-          )}
           <View style={{ height: 80 }} />
         </>
       )}
