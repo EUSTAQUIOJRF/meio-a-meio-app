@@ -1,4 +1,5 @@
-import { simplifyDebts } from '@zeroazero/core';
+import { pixPayload, simplifyDebts } from '@zeroazero/core';
+import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
@@ -10,6 +11,7 @@ import { Dropdown, type DropdownOption } from '@/components/Dropdown';
 import { Pill } from '@/components/Pill';
 import { Screen } from '@/components/Screen';
 import { ZeroLogo } from '@/components/ZeroLogo';
+import { deliverBackup } from '@/lib/backup';
 import { categoryUi } from '@/lib/categories';
 import { prettyCode } from '@/lib/invite';
 import { fmt, formatDate, monthLabel, todayLocal } from '@/lib/money';
@@ -65,6 +67,10 @@ export default function GroupScreen() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [settlements, setSettlements] = useState<Settlement[]>([]);
   const [settling, setSettling] = useState(false);
+  const [pixKeys, setPixKeys] = useState<Record<string, string>>({});
+  const [pixOpen, setPixOpen] = useState<number | null>(null);
+  const [copied, setCopied] = useState('');
+  const [backupMsg, setBackupMsg] = useState('');
   const [undoId, setUndoId] = useState<string | null>(null);
   const [catEdit, setCatEdit] = useState<{ id: string | null; name: string; emoji: string } | null>(null);
   const [catFilter, setCatFilter] = useState<string | null>(null); // id da categoria, 'none' = sem categoria
@@ -96,6 +102,11 @@ export default function GroupScreen() {
       supabase.rpc('my_usage'),
       supabase.from('settlements').select('id,from_member,to_member,amount_base_minor,settled_on,created_at').eq('group_id', id).is('deleted_at', null).order('settled_on', { ascending: false }).order('created_at', { ascending: false }),
     ]);
+    supabase.rpc('group_pix', { p_group: id }).then(({ data }) => {
+      const map: Record<string, string> = {};
+      for (const r of (data ?? []) as { member_id: string; pix_key: string }[]) map[r.member_id] = r.pix_key;
+      setPixKeys(map);
+    });
     if (g.error || m.error || e.error || b.error || cats.error || st.error) { setError(t('errGeneric')); return; }
     setName(g.data.name); setCurrency(g.data.base_currency);
     setMembers(m.data ?? []); setExpenses((e.data as unknown as Expense[]) ?? []); setBalances(b.data ?? []);
@@ -165,6 +176,22 @@ export default function GroupScreen() {
     const { data, error: e } = await supabase.rpc('create_invite', { p_group: id });
     if (e) { setError(t(errorKey(e.message))); return; }
     setInviteCode(data);
+  }
+
+  async function copy(kind: string, text: string) {
+    await Clipboard.setStringAsync(text);
+    setCopied(kind); setTimeout(() => setCopied(''), 2000);
+  }
+
+  async function exportBackup() {
+    setBackupMsg('');
+    if (usage?.plan !== 'premium') { setBackupMsg(t('backupPremium')); return; }
+    await deliverBackup(`0a0-${name.replace(/[^A-Za-z0-9]+/g, '-')}-${todayLocal()}.json`, {
+      app: '0a0', version: 1, exported_at: new Date().toISOString(),
+      group: { id, name, base_currency: currency },
+      members, categories, expenses, settlements,
+    });
+    setBackupMsg(t('backupDone'));
   }
 
   async function shareInvite() {
@@ -541,12 +568,28 @@ export default function GroupScreen() {
               <Text style={(net[m.id] ?? 0) >= 0 ? s.pos : s.neg}>{fmt(net[m.id] ?? 0, currency)}</Text>
             </View>
           ))}
-          {debts.map((d, i) => (
-            <View key={i} style={[s.card, s.between]}>
-              <Text style={[s.text, { flex: 1 }]}>{`${nameOf(d.from)} ${t('owes')} ${fmt(d.amountMinor, currency)} ${t('to')} ${nameOf(d.to)}`}</Text>
-              <Pill amber label={t('settle')} onPress={() => settle(d.from, d.to, d.amountMinor)} />
-            </View>
-          ))}
+          {debts.map((d, i) => {
+            const key = pixKeys[d.to];
+            const canPix = currency === 'BRL' && !!key && d.from === me?.id;
+            const code = canPix ? pixPayload({ key, amountMinor: d.amountMinor, name: nameOf(d.to) }) : '';
+            return (
+              <View key={i} style={[s.card, { gap: 10 }]}>
+                <View style={s.between}>
+                  <Text style={[s.text, { flex: 1 }]}>{`${nameOf(d.from)} ${t('owes')} ${fmt(d.amountMinor, currency)} ${t('to')} ${nameOf(d.to)}`}</Text>
+                  {canPix && <Pill label={`Pix ${pixOpen === i ? '▴' : '▾'}`} on={pixOpen === i} onPress={() => setPixOpen(pixOpen === i ? null : i)} />}
+                  <Pill amber label={t('settle')} onPress={() => settle(d.from, d.to, d.amountMinor)} />
+                </View>
+                {canPix && pixOpen === i && (
+                  <View style={{ gap: 8 }}>
+                    <Text style={s.hint}>{`${t('pixKeyOf')} ${nameOf(d.to)}: ${key}`}</Text>
+                    <Pressable style={s.button} onPress={() => copy(`c${i}`, code)}><Text style={s.buttonText}>{copied === `c${i}` ? t('pixCopied') : t('pixCopyCode')}</Text></Pressable>
+                    <Pressable onPress={() => copy(`k${i}`, key)}><Text style={s.link}>{copied === `k${i}` ? t('pixCopied') : t('pixCopyKey')}</Text></Pressable>
+                    <Text style={s.hint}>{t('pixNote')}</Text>
+                  </View>
+                )}
+              </View>
+            );
+          })}
           {debts.length === 0 && <Text style={s.hint}>{`${t('nobodyOwes')} ${name}.`}</Text>}
           {!!error && <Text style={s.error}>{error}</Text>}
 
@@ -714,6 +757,11 @@ export default function GroupScreen() {
             <Pressable onPress={() => { setError(''); setCatEdit({ id: null, name: '', emoji: '' }); }}><Text style={s.link}>{`+ ${t('catNew')}`}</Text></Pressable>
           )}
           {!!error && <Text style={s.error}>{error}</Text>}
+
+          <Text style={s.h2}>{t('backupExport')}</Text>
+          <Text style={s.hint}>{t('backupHelp')}</Text>
+          <Pressable style={[s.button, usage?.plan !== 'premium' && { opacity: 0.7 }]} onPress={exportBackup}><Text style={s.buttonText}>{`${usage?.plan !== 'premium' ? '🔒 ' : ''}${t('backupExport')}`}</Text></Pressable>
+          {!!backupMsg && <Text style={s.hint}>{backupMsg}</Text>}
 
           <Text style={s.h2}>{t('invite')}</Text>
           {!inviteCode ? (

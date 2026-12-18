@@ -1,3 +1,5 @@
+import { normalizePixKey, pixKeyType, type PixKeyType } from '@zeroazero/core';
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -13,6 +15,27 @@ import { useTheme, useUi } from '@/lib/theme';
 
 type Usage = { plan: string; used_today: number; daily_limit: number | null };
 
+function Row({ icon, label, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void }) {
+  const s = useUi(); const { c } = useTheme();
+  return (
+    <Pressable style={[s.row, { paddingVertical: 12 }]} onPress={onPress}>
+      <View style={s.tile}><Ionicons name={icon} size={20} color={c.accent} /></View>
+      <Text style={[s.cardTitle, { flex: 1 }]}>{label}</Text>
+      <Ionicons name="chevron-forward" size={18} color={c.muted} />
+    </Pressable>
+  );
+}
+
+function Section({ icon, title, children }: { icon: keyof typeof Ionicons.glyphMap; title: string; children: React.ReactNode }) {
+  const s = useUi(); const { c } = useTheme();
+  return (
+    <View style={[s.card, { padding: 16, gap: 12 }]}>
+      <View style={s.row}><Ionicons name={icon} size={18} color={c.amber} /><Text style={s.h2}>{title}</Text></View>
+      {children}
+    </View>
+  );
+}
+
 export default function Profile() {
   const router = useRouter();
   const s = useUi();
@@ -24,8 +47,28 @@ export default function Profile() {
   const [word, setWord] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [pixType, setPixType] = useState<PixKeyType>('cpf');
+  const [pixText, setPixText] = useState('');
+  const [pixSaved, setPixSaved] = useState<string | null>(null);
+  const [pixMsg, setPixMsg] = useState('');
 
-  useEffect(() => { supabase.rpc('my_usage').then(({ data }) => { if (data) setUsage(data); }); }, []);
+  useEffect(() => {
+    supabase.rpc('my_usage').then(({ data }) => { if (data) setUsage(data); });
+    supabase.rpc('my_pix').then(({ data }) => { if (data) { setPixSaved(data); setPixType(pixKeyType(data)); setPixText(data); } });
+  }, []);
+
+  async function savePix() {
+    const key = normalizePixKey(pixType, pixText);
+    if (!key) { setPixMsg(t('pixInvalid')); return; }
+    const { error: e } = await supabase.rpc('set_pix_key', { p_key: key });
+    if (e) { setPixMsg(t('errGeneric')); return; }
+    setPixSaved(key); setPixText(key); setPixMsg(t('pixSaved'));
+  }
+  async function removePix() {
+    const { error: e } = await supabase.rpc('set_pix_key', { p_key: '' });
+    if (e) { setPixMsg(t('errGeneric')); return; }
+    setPixSaved(null); setPixText(''); setPixMsg('');
+  }
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   async function removeAccount() {
@@ -52,29 +95,65 @@ export default function Profile() {
       </Screen>
     );
 
+  const email = session?.user.email ?? '';
+  const premium = usage?.plan === 'premium';
+  const limited = usage && usage.daily_limit !== null;
+  const ratio = limited ? Math.min(1, usage.used_today / (usage.daily_limit as number)) : 0;
   return (
     <Screen>
-      <Text style={s.title}>{t('profile')}</Text>
-      <Text style={s.h2}>{t('account')}</Text>
-      <View style={s.card}>
-        <Text style={s.cardTitle}>{session?.user.email ?? ''}</Text>
-        <Text style={s.cardSub}>
-          {t('plan')}: {usage?.plan === 'premium' ? t('planPremium') : t('planFree')}
-          {usage && usage.daily_limit !== null ? ` · ${usage.used_today}/${usage.daily_limit} ${t('planFreeInfo')}` : ''}
-        </Text>
+      <Pressable onPress={back} style={{ alignSelf: 'flex-start', padding: 4 }}><Ionicons name="arrow-back" size={24} color={c.text} /></Pressable>
+
+      <View style={{ alignItems: 'center', gap: 8, paddingVertical: 8 }}>
+        <View style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: c.amber }}>
+          <Text style={{ fontSize: 36, fontWeight: '800', color: c.onAccent }}>{(email[0] ?? '?').toUpperCase()}</Text>
+        </View>
+        <Text style={s.cardTitle}>{email}</Text>
+        <View style={{ backgroundColor: premium ? c.amber : c.tile, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 14 }}>
+          <Text style={{ fontWeight: '800', color: premium ? c.onAmber : c.text }}>{premium ? `⭐ ${t('planPremium')}` : t('planFree')}</Text>
+        </View>
+        {limited && (
+          <View style={{ width: '70%', gap: 4 }}>
+            <View style={{ height: 8, borderRadius: 4, backgroundColor: c.tile, overflow: 'hidden' }}>
+              <View style={{ width: `${ratio * 100}%`, height: 8, backgroundColor: ratio >= 1 ? c.neg : c.accent }} />
+            </View>
+            <Text style={[s.hint, { textAlign: 'center' }]}>{`${usage.used_today}/${usage.daily_limit} ${t('planFreeInfo')}`}</Text>
+          </View>
+        )}
       </View>
-      <Text style={s.h2}>{t('language')}</Text>
-      <LanguagePills />
-      <Text style={s.h2}>{t('appearance')}</Text>
-      <View style={s.wrap}>
-        <Pill label={t('themeSystem')} on={mode === 'system'} onPress={() => setMode('system')} />
-        <Pill label={t('themeLight')} on={mode === 'light'} onPress={() => setMode('light')} />
-        <Pill label={t('themeDark')} on={mode === 'dark'} onPress={() => setMode('dark')} />
+
+      <Section icon="color-palette-outline" title={`${t('language')} · ${t('appearance')}`}>
+        <LanguagePills />
+        <View style={s.wrap}>
+          <Pill label={t('themeSystem')} on={mode === 'system'} onPress={() => setMode('system')} />
+          <Pill label={t('themeLight')} on={mode === 'light'} onPress={() => setMode('light')} />
+          <Pill label={t('themeDark')} on={mode === 'dark'} onPress={() => setMode('dark')} />
+        </View>
+      </Section>
+
+      <Section icon="cash-outline" title={t('pixTitle')}>
+        <Text style={s.hint}>{t('pixDesc')}</Text>
+        <View style={s.wrap}>
+          {([['cpf', 'pixCpf'], ['phone', 'pixPhone'], ['email', 'pixEmail'], ['random', 'pixRandom']] as const).map(([k, label]) => (
+            <Pill key={k} label={t(label)} on={pixType === k} onPress={() => { setPixType(k); setPixMsg(''); }} />
+          ))}
+        </View>
+        <Field label="" placeholder={t('pixKeyPlaceholder')} value={pixText} onChangeText={(v: string) => { setPixText(v); setPixMsg(''); }} autoCapitalize="none" />
+        <Pressable style={s.button} onPress={savePix}><Text style={s.buttonText}>{t('pixSave')}</Text></Pressable>
+        {!!pixMsg && <Text style={pixMsg === t('pixSaved') ? s.hint : s.error}>{pixMsg}</Text>}
+        {pixSaved && <Pressable onPress={removePix}><Text style={[s.link, { paddingVertical: 0 }]}>{t('pixRemove')}</Text></Pressable>}
+      </Section>
+
+      <View style={[s.card, { paddingVertical: 4 }]}>
+        <Row icon="help-circle-outline" label={t('help')} onPress={() => router.push('/help')} />
+        <View style={{ height: 1, backgroundColor: c.border }} />
+        <Row icon="shield-checkmark-outline" label={t('privacy')} onPress={() => router.push('/privacy')} />
       </View>
-      <Pressable onPress={() => router.push('/privacy')}><Text style={s.link}>{t('privacy')}</Text></Pressable>
-      <Pressable onPress={() => supabase.auth.signOut()}><Text style={s.link}>{t('signOut')}</Text></Pressable>
+
+      <Pressable style={[s.card, s.row, { justifyContent: 'center' }]} onPress={() => supabase.auth.signOut()}>
+        <Ionicons name="log-out-outline" size={20} color={c.text} /><Text style={s.cardTitle}>{t('signOut')}</Text>
+      </Pressable>
       <Pressable onPress={() => setDeleting(true)}><Text style={[s.link, { color: c.neg }]}>{t('deleteAccount')}</Text></Pressable>
-      <Pressable onPress={back}><Text style={s.link}>{t('back')}</Text></Pressable>
+      <View style={{ height: 24 }} />
     </Screen>
   );
 }

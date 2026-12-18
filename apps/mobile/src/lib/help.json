@@ -1,0 +1,242 @@
+{
+ "pt": [
+  {
+   "icon": "🏠",
+   "title": "Grupos",
+   "body": [
+    "Um grupo reúne as pessoas que dividem despesas (casa, viagem, casal). Na tela inicial, toque em Novo grupo, escolha o nome, seu nome no grupo e a moeda.",
+    "Você pode participar de quantos grupos quiser. Para entrar em um grupo existente, use Entrar com código.",
+    "Nos Ajustes do grupo (só o dono) dá para renomear, trocar a moeda (somente se ainda não houver despesas) e excluir o grupo."
+   ]
+  },
+  {
+   "icon": "➕",
+   "title": "Adicionar despesa",
+   "body": [
+    "Toque no botão + no centro do menu inferior. Informe valor, descrição, categoria, data e quem pagou.",
+    "Use Observação para detalhes. Editar ou excluir uma despesa não conta no limite diário do plano grátis.",
+    "Toque em uma despesa na lista para ver os detalhes, editar ou excluir."
+   ]
+  },
+  {
+   "icon": "⚖️",
+   "title": "Como dividir",
+   "body": [
+    "Igual: divide por todos. Porcentagem: com duas pessoas, ao digitar a % de uma a outra é preenchida sozinha. Valores: você digita quanto cada um deve. Integral: uma pessoa fica com tudo.",
+    "A prévia mostra na hora quanto cada pessoa fica devendo. Centavos que sobram vão para a primeira pessoa, sempre fechando a conta exata."
+   ]
+  },
+  {
+   "icon": "📅",
+   "title": "Parcelas (premium)",
+   "body": [
+    "Em Parcelar, escolha de 2 a 60 parcelas. Cada parcela cai em um mês seguinte, na mesma data.",
+    "Parcelas futuras só entram no saldo quando o mês delas chega. Elas contam como 1 lançamento no limite diário.",
+    "Ao excluir uma parcela, você escolhe excluir só ela ou todas."
+   ]
+  },
+  {
+   "icon": "💱",
+   "title": "Outras moedas (premium)",
+   "body": [
+    "Em cada despesa dá para escolher outra moeda. O app busca a cotação do dia automaticamente e você pode corrigi-la.",
+    "O valor é convertido para a moeda do grupo uma única vez, então os saldos não mudam depois."
+   ]
+  },
+  {
+   "icon": "🏷️",
+   "title": "Categorias",
+   "body": [
+    "Cada grupo vem com categorias prontas. Em Ajustes você cria, renomeia, troca o emoji (pelo teclado do celular) ou exclui.",
+    "Use as categorias para filtrar a lista e para ver os gastos por segmento no Resumo."
+   ]
+  },
+  {
+   "icon": "📋",
+   "title": "Tela de despesas",
+   "body": [
+    "Quatro menus deixam a tela limpa: Em aberto/Acertadas, Por mês/Por segmento/Lista, Categoria e Período.",
+    "Em aberto mostra o que ainda não foi acertado, por padrão no mês atual. Os meses futuros (parcelas) ficam numa seção própria do menu de Período.",
+    "A busca procura em descrição, observação e valor."
+   ]
+  },
+  {
+   "icon": "🤝",
+   "title": "Saldos e acertos",
+   "body": [
+    "O card no topo mostra quanto você deve ou tem a receber. Toque em Acertar quando o pagamento for feito.",
+    "Ao acertar, as despesas antigas saem da tela principal e vão para Acertadas, onde também fica o histórico de acertos. Errou? Use Desfazer no histórico.",
+    "O app já calcula o menor número de pagamentos entre as pessoas."
+   ]
+  },
+  {
+   "icon": "💸",
+   "title": "Pix",
+   "body": [
+    "Em grupos em reais, se quem vai receber cadastrou a chave Pix no Perfil, aparece o botão Pix no saldo.",
+    "Toque nele para copiar o Pix copia e cola com o valor certo e cole no app do seu banco. Depois de pagar, toque em Acertar.",
+    "Cadastre a sua chave em Perfil > Minha chave Pix. Só os membros dos seus grupos conseguem vê-la."
+   ]
+  },
+  {
+   "icon": "📊",
+   "title": "Resumo",
+   "body": [
+    "Mostra o total gasto, quanto cada pessoa pagou e quanto lhe cabe, e os gastos por segmento com porcentagem.",
+    "Escolha o período no menu. Tocar em um segmento filtra as despesas daquela categoria."
+   ]
+  },
+  {
+   "icon": "✉️",
+   "title": "Convidar pessoas",
+   "body": [
+    "Em Ajustes do grupo, toque em Convidar para gerar um código válido por 7 dias e compartilhe por WhatsApp.",
+    "Você também pode adicionar convidados sem conta: eles aparecem nas divisões, mas não entram no app."
+   ]
+  },
+  {
+   "icon": "💾",
+   "title": "Backup (premium)",
+   "body": [
+    "Em Ajustes do grupo, Exportar backup gera um arquivo JSON com despesas, acertos, categorias e membros.",
+    "No celular ele abre o menu de compartilhar: salve em Arquivos, envie por e-mail ou WhatsApp."
+   ]
+  },
+  {
+   "icon": "⭐",
+   "title": "Plano grátis e premium",
+   "body": [
+    "Grátis: até 3 lançamentos de despesa por dia, grupos e pessoas sem limite, Pix, categorias e resumo.",
+    "Premium: lançamentos ilimitados, parcelas, outras moedas e exportação de backup."
+   ]
+  },
+  {
+   "icon": "👤",
+   "title": "Conta e privacidade",
+   "body": [
+    "No Perfil você muda idioma e tema, cadastra o Pix, lê a política de privacidade e sai da conta.",
+    "Excluir conta apaga seu e-mail e seu perfil. Suas despesas continuam nos grupos com seu nome como convidado."
+   ]
+  }
+ ],
+ "en": [
+  {
+   "icon": "🏠",
+   "title": "Groups",
+   "body": [
+    "A group gathers the people who split expenses (home, trip, couple). On the home screen tap New group, then choose the name, your name in the group and the currency.",
+    "You can join as many groups as you like. To join an existing one, use Join with code.",
+    "In Group settings (owner only) you can rename, change the currency (only while there are no expenses) and delete the group."
+   ]
+  },
+  {
+   "icon": "➕",
+   "title": "Adding an expense",
+   "body": [
+    "Tap the + button in the middle of the bottom menu. Enter amount, description, category, date and who paid.",
+    "Use Note for extra details. Editing or deleting an expense does not count against the free daily limit.",
+    "Tap an expense in the list to see details, edit or delete it."
+   ]
+  },
+  {
+   "icon": "⚖️",
+   "title": "How to split",
+   "body": [
+    "Equal: split among everyone. Percent: with two people, typing one % fills in the other. Amounts: you type how much each owes. Full: one person owes it all.",
+    "The preview shows right away how much each person owes. Leftover cents go to the first person so the total is always exact."
+   ]
+  },
+  {
+   "icon": "📅",
+   "title": "Installments (premium)",
+   "body": [
+    "With Installments, choose 2 to 60 payments. Each one lands in a following month, on the same day.",
+    "Future installments only count toward the balance when their month arrives. They count as 1 entry for the daily limit.",
+    "When deleting one, you choose to delete just that one or all of them."
+   ]
+  },
+  {
+   "icon": "💱",
+   "title": "Other currencies (premium)",
+   "body": [
+    "On each expense you can pick another currency. The app fetches the day's rate automatically and you can edit it.",
+    "The amount is converted to the group's currency once, so balances never shift later."
+   ]
+  },
+  {
+   "icon": "🏷️",
+   "title": "Categories",
+   "body": [
+    "Each group starts with ready-made categories. In Settings you can create, rename, change the emoji (with your phone's keyboard) or delete them.",
+    "Use categories to filter the list and to see spending by segment in Summary."
+   ]
+  },
+  {
+   "icon": "📋",
+   "title": "Expenses screen",
+   "body": [
+    "Four menus keep the screen clean: Open/Settled, By month/By segment/List, Category and Period.",
+    "Open shows what has not been settled yet, by default for the current month. Future months (installments) sit in their own section of the Period menu.",
+    "Search looks in description, note and amount."
+   ]
+  },
+  {
+   "icon": "🤝",
+   "title": "Balances and settling",
+   "body": [
+    "The card at the top shows how much you owe or are owed. Tap Settle when the payment is made.",
+    "When you settle, older expenses leave the main screen and go to Settled, where the settlement history also lives. Made a mistake? Use Undo in the history.",
+    "The app already works out the fewest payments between people."
+   ]
+  },
+  {
+   "icon": "💸",
+   "title": "Pix",
+   "body": [
+    "In groups in Brazilian reais, if the person receiving saved a Pix key in Profile, a Pix button appears on the balance.",
+    "Tap it to copy the Pix code with the right amount and paste it into your bank's app. After paying, tap Settle.",
+    "Save your key in Profile > My Pix key. Only members of your groups can see it."
+   ]
+  },
+  {
+   "icon": "📊",
+   "title": "Summary",
+   "body": [
+    "Shows the total spent, how much each person paid and owes, and spending by segment with percentages.",
+    "Pick the period in the menu. Tapping a segment filters the expenses of that category."
+   ]
+  },
+  {
+   "icon": "✉️",
+   "title": "Inviting people",
+   "body": [
+    "In Group settings, tap Invite to create a code valid for 7 days and share it on WhatsApp.",
+    "You can also add guests without an account: they appear in splits but do not use the app."
+   ]
+  },
+  {
+   "icon": "💾",
+   "title": "Backup (premium)",
+   "body": [
+    "In Group settings, Export backup creates a JSON file with expenses, settlements, categories and members.",
+    "On your phone it opens the share menu: save to Files, or send by email or WhatsApp."
+   ]
+  },
+  {
+   "icon": "⭐",
+   "title": "Free and premium",
+   "body": [
+    "Free: up to 3 expense entries per day, unlimited groups and people, Pix, categories and summary.",
+    "Premium: unlimited entries, installments, other currencies and backup export."
+   ]
+  },
+  {
+   "icon": "👤",
+   "title": "Account and privacy",
+   "body": [
+    "In Profile you change language and theme, save your Pix key, read the privacy policy and sign out.",
+    "Deleting your account erases your email and profile. Your expenses stay in the groups under your name as a guest."
+   ]
+  }
+ ]
+}
