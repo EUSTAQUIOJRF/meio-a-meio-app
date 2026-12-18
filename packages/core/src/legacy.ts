@@ -108,7 +108,10 @@ export function buildLegacyPlan(bk: LegacyBackup): LegacyPlan {
   for (const l of bySeries.values()) {
     l.sort((a, b) => (a.series!.i - b.series!.i));
     if (l.length > 60) { l.forEach((x) => bad(x, "mais de 60 parcelas")); continue; }
-    makeExpense(l);
+    // parcelas da mesma série com pagadores diferentes viram despesas separadas (o app novo tem um pagador por série)
+    const byPayer = new Map<string, LegacyItem[]>();
+    for (const x of l) { const g = byPayer.get(x.paidBy) ?? []; g.push(x); byPayer.set(x.paidBy, g); }
+    for (const g of byPayer.values()) makeExpense(g);
   }
   for (const it of singles) {
     if (it.type === "settle") {
