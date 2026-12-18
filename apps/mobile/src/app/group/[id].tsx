@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, Share, Text, TextInput, View } from 'react-native';
 import { ExpenseForm, type ExpenseDraft } from '@/components/ExpenseForm';
 import { EmojiPicker } from '@/components/EmojiPicker';
+import { CurrencyPicker } from '@/components/CurrencyPicker';
 import { Field } from '@/components/Field';
 import { Pill } from '@/components/Pill';
 import { Screen } from '@/components/Screen';
@@ -18,7 +19,7 @@ import { supabase } from '@/lib/supabase';
 import { t, type Key } from '@/lib/i18n';
 import { useTheme, useUi } from '@/lib/theme';
 
-type Member = { id: string; display_name: string; user_id: string | null };
+type Member = { id: string; display_name: string; user_id: string | null; role: string };
 type Share_ = { member_id: string; share_base_minor: number };
 type Expense = {
   id: string; description: string; amount_minor: number; amount_base_minor: number;
@@ -33,6 +34,7 @@ type Tab = 'expenses' | 'balances' | 'members';
 function errorKey(message: string): Key {
   if (message.startsWith('DAILY_LIMIT')) return 'errLimit';
   if (message.startsWith('PREMIUM_REQUIRED')) return 'errPremium';
+  if (message.startsWith('FORBIDDEN')) return 'errForbidden';
   if (message.startsWith('INVALID')) return 'errInvalid';
   if (message.startsWith('NOT_FOUND')) return 'errNotFound';
   if (message.startsWith('CONFLICT')) return 'errConflict';
@@ -67,6 +69,10 @@ export default function GroupScreen() {
   const [catFilter, setCatFilter] = useState<string | null>(null); // id da categoria, 'none' = sem categoria
   const [period, setPeriod] = useState<string>(todayLocal().slice(0, 7)); // 'all' ou 'AAAA-MM' (padrão: mês atual)
   const [view, setView] = useState<'open' | 'settled'>('open');
+  const [nameEdit, setNameEdit] = useState<string | null>(null);
+  const [curEdit, setCurEdit] = useState<string | null>(null);
+  const [delGroup, setDelGroup] = useState(false);
+  const [notice, setNotice] = useState('');
   const [statsPeriod, setStatsPeriod] = useState<string>(todayLocal().slice(0, 7));
   const [groupBy, setGroupBy] = useState<'list' | 'month' | 'segment'>('month');
   const [catDel, setCatDel] = useState<string | null>(null);
@@ -80,7 +86,7 @@ export default function GroupScreen() {
   const load = useCallback(async () => {
     const [g, m, e, b, cats, st] = await Promise.all([
       supabase.from('groups').select('name,base_currency').eq('id', id).single(),
-      supabase.from('group_members').select('id,display_name,user_id').eq('group_id', id).order('seq'),
+      supabase.from('group_members').select('id,display_name,user_id,role').eq('group_id', id).order('seq'),
       supabase.from('expenses')
         .select('id,description,amount_minor,amount_base_minor,paid_by,spent_on,created_at,category_id,notes,version,expense_shares(member_id,share_base_minor)')
         .eq('group_id', id).is('deleted_at', null).order('spent_on', { ascending: false }).order('created_at', { ascending: false }),
@@ -191,6 +197,28 @@ export default function GroupScreen() {
     setCatDel(null);
     const { error: e } = await supabase.rpc('delete_category', { p_id: cid });
     if (e) setError(t(errorKey(e.message))); else load();
+  }
+
+  async function saveGroupName() {
+    setError(''); setNotice('');
+    if (!nameEdit || !nameEdit.trim()) { setError(t('errGroupName')); return; }
+    const { error: e } = await supabase.rpc('rename_group', { p_group: id, p_name: nameEdit });
+    if (e) { setError(t(errorKey(e.message))); return; }
+    setNameEdit(null); setNotice(t('saved')); load();
+  }
+
+  async function saveGroupCurrency() {
+    setError(''); setNotice('');
+    const { error: e } = await supabase.rpc('set_group_currency', { p_group: id, p_currency: curEdit ?? '' });
+    if (e) { setError(e.message.startsWith('INVALID:has_data') ? t('currencyLocked') : t(errorKey(e.message))); return; }
+    setCurEdit(null); setNotice(t('saved')); load();
+  }
+
+  async function removeGroup() {
+    setError('');
+    const { error: e } = await supabase.rpc('delete_group', { p_group: id });
+    if (e) { setError(t(errorKey(e.message))); return; }
+    router.replace('/');
   }
 
   // ---------- nova despesa / editar ----------
@@ -353,7 +381,7 @@ export default function GroupScreen() {
         style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center', marginTop: -26, marginHorizontal: 6, borderWidth: 4, borderColor: c.bg }}>
         <Ionicons name="add" size={32} color={c.onAccent} />
       </Pressable>
-      {navItem('members', 'people-outline', t('members'))}
+      {navItem('members', 'settings-outline', t('settings'))}
       {navItem('groups', 'albums-outline', t('navGroups'))}
     </View>
   );
@@ -549,6 +577,61 @@ export default function GroupScreen() {
 
       {tab === 'members' && (
         <>
+          <Text style={s.h2}>{t('groupSettings')}</Text>
+          {me?.role !== 'owner' ? <Text style={s.hint}>{t('onlyOwner')}</Text> : (
+            <View style={[s.card, { gap: 12 }]}>
+              {nameEdit === null ? (
+                <View style={s.between}>
+                  <View style={{ flex: 1 }}><Text style={s.hint}>{t('groupName')}</Text><Text style={s.cardTitle}>{name}</Text></View>
+                  <Pressable hitSlop={10} accessibilityLabel={`${t('edit')} ${t('groupName')}`} onPress={() => { setError(''); setNotice(''); setNameEdit(name); }}><Ionicons name="create-outline" size={22} color={c.accent} /></Pressable>
+                </View>
+              ) : (
+                <>
+                  <Field label={t('groupName')} value={nameEdit} onChangeText={setNameEdit} autoFocus />
+                  <View style={s.row}>
+                    <Pill amber label={t('save')} onPress={saveGroupName} />
+                    <Pill label={t('cancel')} onPress={() => setNameEdit(null)} />
+                  </View>
+                </>
+              )}
+              <View style={{ height: 1, backgroundColor: c.border }} />
+              {curEdit === null ? (
+                <View style={{ gap: 6 }}>
+                  <View style={s.between}>
+                    <View style={{ flex: 1 }}><Text style={s.hint}>{t('currency').split(' (')[0]}</Text><Text style={s.cardTitle}>{currency}</Text></View>
+                    {expenses.length === 0 && settlements.length === 0 && (
+                      <Pressable hitSlop={10} onPress={() => { setError(''); setNotice(''); setCurEdit(currency); }}><Ionicons name="create-outline" size={22} color={c.accent} /></Pressable>
+                    )}
+                  </View>
+                  {(expenses.length > 0 || settlements.length > 0) && <Text style={s.hint}>{t('currencyLocked')}</Text>}
+                </View>
+              ) : (
+                <>
+                  <CurrencyPicker value={curEdit} onChange={setCurEdit} />
+                  <View style={s.row}>
+                    <Pill amber label={t('save')} onPress={saveGroupCurrency} />
+                    <Pill label={t('cancel')} onPress={() => setCurEdit(null)} />
+                  </View>
+                </>
+              )}
+              <View style={{ height: 1, backgroundColor: c.border }} />
+              {!delGroup ? (
+                <Pressable onPress={() => setDelGroup(true)}><Text style={[s.link, { color: c.neg, textAlign: 'left' }]}>{t('deleteGroup')}</Text></Pressable>
+              ) : (
+                <View style={{ gap: 8 }}>
+                  <Text style={s.hint}>{t('deleteGroupWarn')}</Text>
+                  <View style={s.row}>
+                    <Pressable style={[s.pill, { borderColor: c.neg }]} onPress={removeGroup}><Text style={[s.pillText, { color: c.neg }]}>{t('yesDeleteGroup')}</Text></Pressable>
+                    <Pill label={t('cancel')} onPress={() => setDelGroup(false)} />
+                  </View>
+                </View>
+              )}
+            </View>
+          )}
+          {!!notice && <Text style={s.pos}>{notice}</Text>}
+          {!!error && <Text style={s.error}>{error}</Text>}
+
+          <Text style={s.h2}>{t('members')}</Text>
           <View style={s.wrap}>{members.map((m) => <View key={m.id} style={s.pill}><Text style={s.pillText}>{m.display_name}</Text></View>)}</View>
           <Text style={s.hint}>{t('addMember')}</Text>
           <Field label={t('memberName')} placeholder={`${t('eg')} Franciely`} value={guest} onChangeText={setGuest} />
