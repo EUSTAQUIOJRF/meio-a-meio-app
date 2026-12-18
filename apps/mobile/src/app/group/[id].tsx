@@ -67,6 +67,7 @@ export default function GroupScreen() {
   const [catFilter, setCatFilter] = useState<string | null>(null); // id da categoria, 'none' = sem categoria
   const [period, setPeriod] = useState<string>(todayLocal().slice(0, 7)); // 'all' ou 'AAAA-MM' (padrão: mês atual)
   const [view, setView] = useState<'open' | 'settled'>('open');
+  const [statsPeriod, setStatsPeriod] = useState<string>(todayLocal().slice(0, 7));
   const [groupBy, setGroupBy] = useState<'list' | 'month' | 'segment'>('month');
   const [catDel, setCatDel] = useState<string | null>(null);
   // telas de despesa
@@ -277,6 +278,24 @@ export default function GroupScreen() {
   })();
   const isSettled = (x: Expense) => !!cutoff && x.created_at <= cutoff.created_at && x.spent_on <= cutoff.settled_on;
   const current = todayLocal().slice(0, 7);
+  // Resumo (inclui despesas já acertadas): totais, quem pagou quanto e gasto por segmento no período escolhido
+  const stats = (() => {
+    const list = expenses.filter((x) => statsPeriod === 'all' || x.spent_on.slice(0, 7) === statsPeriod);
+    const paid: Record<string, number> = {}; const share: Record<string, number> = {};
+    const seg = new Map<string, { key: string; total: number; count: number }>();
+    let total = 0;
+    for (const x of list) {
+      const v = Number(x.amount_base_minor);
+      total += v; paid[x.paid_by] = (paid[x.paid_by] ?? 0) + v;
+      for (const sh of x.expense_shares) share[sh.member_id] = (share[sh.member_id] ?? 0) + Number(sh.share_base_minor);
+      const key = x.category_id ?? 'none';
+      const cur = seg.get(key) ?? { key, total: 0, count: 0 };
+      cur.total += v; cur.count += 1; seg.set(key, cur);
+    }
+    const segs = Array.from(seg.values()).sort((a, b) => b.total - a.total);
+    return { count: list.length, total, paid, share, segs, max: segs[0]?.total ?? 0 };
+  })();
+  const statsMonths = Array.from(new Set([...expenses.map((x) => x.spent_on.slice(0, 7)), current])).sort().reverse();
   const viewExpenses = expenses.filter((x) => (view === 'settled') === isSettled(x));
   const months = Array.from(new Set([...viewExpenses.map((x) => x.spent_on.slice(0, 7)), ...(view === 'open' ? [current] : [])])).sort().reverse();
   const hiddenOpen = view === 'open' && period !== 'all' ? viewExpenses.filter((x) => x.spent_on.slice(0, 7) !== period).length : 0;
@@ -329,7 +348,7 @@ export default function GroupScreen() {
   const fab = (
     <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: c.surface, borderTopWidth: 1, borderColor: c.border, paddingHorizontal: 8, paddingTop: 4 }}>
       {navItem('expenses', 'receipt-outline', t('expenses'))}
-      {navItem('balances', 'swap-horizontal-outline', t('balances'))}
+      {navItem('balances', 'pie-chart-outline', t('summary'))}
       <Pressable onPress={openForm} accessibilityLabel={t('newExpense')}
         style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center', marginTop: -26, marginHorizontal: 6, borderWidth: 4, borderColor: c.bg }}>
         <Ionicons name="add" size={32} color={c.onAccent} />
@@ -384,6 +403,7 @@ export default function GroupScreen() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, alignItems: 'center' }}>
             <Pill label={t('all')} on={catFilter === null} onPress={() => setCatFilter(null)} />
             {categories.map((k) => { const ui = categoryUi(k); return <Pill key={k.id} label={`${ui.emoji} ${ui.label}`} on={catFilter === k.id} onPress={() => setCatFilter(catFilter === k.id ? null : k.id)} />; })}
+            {catFilter === 'none' && <Pill label={`🧾 ${t('noCategory')}`} on onPress={() => setCatFilter(null)} />}
           </ScrollView>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, alignItems: 'center' }}>
             <Pill label={view === 'open' ? t('periodAll') : t('allPeriods')} on={period === 'all'} onPress={() => setPeriod('all')} />
@@ -458,6 +478,7 @@ export default function GroupScreen() {
 
       {tab === 'balances' && (
         <>
+          <Text style={s.h2}>{t('balances')}</Text>
           {members.map((m) => (
             <View key={m.id} style={[s.card, s.between]}>
               <Text style={s.cardTitle}>{m.id === me?.id ? t('you') : m.display_name}</Text>
@@ -472,6 +493,56 @@ export default function GroupScreen() {
           ))}
           {debts.length === 0 && <Text style={s.hint}>{`${t('nobodyOwes')} ${name}.`}</Text>}
           {!!error && <Text style={s.error}>{error}</Text>}
+
+          <Text style={s.h2}>{t('summary')}</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, alignItems: 'center' }}>
+            <Pill label={t('allPeriods')} on={statsPeriod === 'all'} onPress={() => setStatsPeriod('all')} />
+            {statsMonths.map((m) => <Pill key={m} label={m === current ? `${t('thisMonth')} · ${monthLabel(m)}` : monthLabel(m)} on={statsPeriod === m} onPress={() => setStatsPeriod(m)} />)}
+          </ScrollView>
+          {stats.count === 0 ? <Text style={s.hint}>{t('noData')}</Text> : (
+            <>
+              <View style={s.card}>
+                <Text style={s.hint}>{t('totalSpent')}</Text>
+                <Text style={{ fontSize: 30, fontWeight: '800', color: c.text }}>{fmt(stats.total, currency)}</Text>
+                <Text style={s.hint}>{`${stats.count} ${stats.count === 1 ? t('expenseOne') : t('expenses').toLowerCase()}`}</Text>
+              </View>
+              <View style={s.wrap}>
+                {members.map((m) => (
+                  <View key={m.id} style={[s.card, { flexGrow: 1, flexBasis: '45%' }]}>
+                    <Text style={s.hint}>{`${m.id === me?.id ? t('you') : m.display_name} ${t('paidWord')}`}</Text>
+                    <Text style={s.cardTitle}>{fmt(stats.paid[m.id] ?? 0, currency)}</Text>
+                    <Text style={s.hint}>{`${t('shareWord')}: ${fmt(stats.share[m.id] ?? 0, currency)}`}</Text>
+                  </View>
+                ))}
+              </View>
+              <View style={s.between}>
+                <Text style={s.h2}>{t('segmentsTitle')}</Text>
+                <Text style={s.hint}>{t('tapToSee')}</Text>
+              </View>
+              {stats.segs.map((g) => {
+                const cat = categories.find((k) => k.id === g.key);
+                const ui = categoryUi(cat);
+                const pct = stats.total > 0 ? Math.round((g.total / stats.total) * 100) : 0;
+                return (
+                  <Pressable key={g.key} style={[s.card, { gap: 6 }]} onPress={() => {
+                    const items = expenses.filter((x) => (statsPeriod === 'all' || x.spent_on.slice(0, 7) === statsPeriod) && (x.category_id ?? 'none') === g.key);
+                    setCatFilter(g.key); setPeriod(statsPeriod); setQuery('');
+                    setView(items.some((x) => !isSettled(x)) ? 'open' : 'settled');
+                    setTab('expenses');
+                  }}>
+                    <View style={s.between}>
+                      <Text style={s.cardTitle}>{cat ? `${ui.emoji} ${ui.label}` : `🧾 ${t('noCategory')}`}</Text>
+                      <Text style={s.text}>{`${fmt(g.total, currency)} · ${pct}%`}</Text>
+                    </View>
+                    <View style={{ height: 8, borderRadius: 4, backgroundColor: c.border, overflow: 'hidden' }}>
+                      <View style={{ height: 8, borderRadius: 4, backgroundColor: c.accent, width: `${stats.max > 0 ? Math.max(3, Math.round((g.total / stats.max) * 100)) : 0}%` }} />
+                    </View>
+                    <Text style={s.hint}>{`${g.count} ${g.count === 1 ? t('expenseOne') : t('expenses').toLowerCase()}`}</Text>
+                  </Pressable>
+                );
+              })}
+            </>
+          )}
           <View style={{ height: 80 }} />
         </>
       )}
