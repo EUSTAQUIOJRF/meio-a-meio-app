@@ -42,6 +42,8 @@ export default function GroupScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { session } = useSession();
+  /** Volta para a lista de grupos mesmo quando não há tela anterior (ex.: depois de entrar por código). */
+  const goHome = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const s = useUi();
   useLang();
   const { c } = useTheme();
@@ -261,7 +263,7 @@ export default function GroupScreen() {
     const on = key === tab;
     return (
       <Pressable key={key} style={{ flex: 1, alignItems: 'center', gap: 2, paddingVertical: 6 }}
-        onPress={() => (key === 'groups' ? router.back() : (setError(''), setTab(key)))}>
+        onPress={() => (key === 'groups' ? goHome() : (setError(''), setTab(key)))}>
         <Ionicons name={icon} size={22} color={on ? c.accent : c.muted} />
         <Text style={{ fontSize: 11, fontWeight: on ? '800' : '600', color: on ? c.accent : c.muted }}>{label}</Text>
       </Pressable>
@@ -283,7 +285,7 @@ export default function GroupScreen() {
   return (
     <Screen footer={fab}>
       <View style={s.between}>
-        <Pressable onPress={() => router.back()} hitSlop={12}><Ionicons name="arrow-back" size={24} color={c.text} /></Pressable>
+        <Pressable onPress={() => goHome()} hitSlop={12}><Ionicons name="arrow-back" size={24} color={c.text} /></Pressable>
         <Pressable onPress={() => setTab('members')} hitSlop={12}><Ionicons name="person-add-outline" size={22} color={c.accent} /></Pressable>
       </View>
 
