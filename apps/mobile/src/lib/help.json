@@ -111,6 +111,15 @@
    ]
   },
   {
+   "icon": "📥",
+   "title": "Importar do Meio a Meio",
+   "body": [
+    "No app antigo, vá em Ajustes > Fazer backup e salve o arquivo.",
+    "No 0a0, em Perfil > Importar do Meio a Meio, escolha o arquivo, diga quem você é no backup e toque em Importar. Um grupo novo é criado com despesas, parcelas e acertos, na ordem original.",
+    "A outra pessoa entra no grupo pelo convite e assume o nome dela. O app antigo não é alterado."
+   ]
+  },
+  {
    "icon": "👤",
    "title": "Conta e privacidade",
    "body": [
@@ -228,6 +237,15 @@
    "body": [
     "Free: up to 3 expense entries per day, unlimited groups and people, Pix, categories and summary.",
     "Premium: unlimited entries, installments, other currencies, backup export and fewer transfers in groups of more than 3 people."
+   ]
+  },
+  {
+   "icon": "📥",
+   "title": "Import from Meio a Meio",
+   "body": [
+    "In the old app go to Settings > Make backup and save the file.",
+    "In 0a0, in Profile > Import from Meio a Meio, choose the file, say who you are in the backup and tap Import. A new group is created with expenses, installments and settlements, in the original order.",
+    "The other person joins the group by invite and takes over their name. The old app is not changed."
    ]
   },
   {

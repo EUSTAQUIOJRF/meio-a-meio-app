@@ -4,3 +4,4 @@ export * from "./installments";
 export * from "./split";
 export * from "./fx";
 export * from "./pix";
+export * from "./legacy";

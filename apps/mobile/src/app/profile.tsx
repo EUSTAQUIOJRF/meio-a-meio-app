@@ -54,7 +54,7 @@ export default function Profile() {
 
   useEffect(() => {
     supabase.rpc('my_usage').then(({ data }) => { if (data) setUsage(data); });
-    supabase.rpc('my_pix').then(({ data }) => { if (data) { setPixSaved(data); setPixType(pixKeyType(data)); setPixText(data); } });
+    supabase.rpc('my_pix').then(({ data }) => { if (typeof data === 'string' && data) { setPixSaved(data); setPixType(pixKeyType(data)); setPixText(data); } });
   }, []);
 
   async function savePix() {
@@ -144,6 +144,8 @@ export default function Profile() {
       </Section>
 
       <View style={[s.card, { paddingVertical: 4 }]}>
+        <Row icon="download-outline" label={t('importTitle')} onPress={() => router.push('/import')} />
+        <View style={{ height: 1, backgroundColor: c.border }} />
         <Row icon="help-circle-outline" label={t('help')} onPress={() => router.push('/help')} />
         <View style={{ height: 1, backgroundColor: c.border }} />
         <Row icon="shield-checkmark-outline" label={t('privacy')} onPress={() => router.push('/privacy')} />
