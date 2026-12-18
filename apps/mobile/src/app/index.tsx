@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { CurrencyPicker } from '@/components/CurrencyPicker';
 import { Field } from '@/components/Field';
@@ -30,7 +30,8 @@ export default function Home() {
     if (e) setError(t('errGeneric'));
     else setGroups(data ?? []);
   }, []);
-  useEffect(() => { load(); }, [load]);
+  // recarrega sempre que a tela volta ao foco (ex.: depois de importar ou criar grupo em outra tela)
+  useFocusEffect(useCallback(() => { load(); }, [load]));
 
   async function create() {
     setError('');
