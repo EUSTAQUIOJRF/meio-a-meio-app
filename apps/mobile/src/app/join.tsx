@@ -24,11 +24,14 @@ export default function Join() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
+  /** Durante os testes (Expo Go) mostra também o erro técnico, para achar a causa. */
+  const fail = (m: string) => (__DEV__ ? `${t('errGeneric')}\n[${m}]` : t('errGeneric'));
+
   async function preview() {
     setBusy(true); setError('');
     const { data, error: e } = await supabase.rpc('invite_preview', { p_code: normalizeCode(code) });
     setBusy(false);
-    if (e) { setError(e.message.startsWith('INVALID') ? t('errInvite') : t('errGeneric')); return; }
+    if (e) { setError(e.message.startsWith('INVALID') ? t('errInvite') : fail(e.message)); return; }
     setGroupName(data.group_name); setGuests(data.guests ?? []);
   }
 
@@ -38,7 +41,7 @@ export default function Join() {
       p_code: normalizeCode(code), p_name: name.trim(), p_claim_member: claim,
     });
     setBusy(false);
-    if (e) { setError(e.message.startsWith('INVALID') ? t('errInvite') : t('errGeneric')); return; }
+    if (e) { setError(e.message.startsWith('INVALID') ? t('errInvite') : fail(e.message)); return; }
     router.replace(`/group/${data}`);
   }
 
