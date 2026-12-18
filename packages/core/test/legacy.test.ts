@@ -42,6 +42,7 @@ describe("importação do Meio a Meio", () => {
     const ac = plan.events[3]!;
     if (ac.kind !== "settle") throw new Error();
     expect(ac.from).toBe("b"); expect(ac.to).toBe("a"); expect(ac.amount_minor).toBe(5000);
+    expect(plan.invalid).toEqual([{ desc: "Zero", date: "2026-11-01", amount: 0, reason: "valor" }]);
     expect(plan.categories.map((c) => c.name).sort()).toEqual(["Casa", "Mercado"]);
   });
 });

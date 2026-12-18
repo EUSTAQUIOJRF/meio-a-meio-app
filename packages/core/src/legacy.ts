@@ -20,6 +20,7 @@ export type LegacyPlan = {
   base: string; names: { a: string; b: string };
   categories: { name: string; emoji: string }[];
   events: PlanEvent[];
+  invalid: { desc: string; date: string; amount: number; reason: string }[];
   summary: { expenses: number; installmentSeries: number; settlements: number; deletedSkipped: number; invalidSkipped: number; currencies: string[]; firstDate: string | null; lastDate: string | null };
 };
 
@@ -57,6 +58,8 @@ export function buildLegacyPlan(bk: LegacyBackup): LegacyPlan {
   const catById = new Map((bk.config.categories ?? []).map((c) => [c.id, c]));
   const usedCats = new Map<string, { name: string; emoji: string }>();
   const events: PlanEvent[] = [];
+  const invalid: LegacyPlan["invalid"] = [];
+  const bad = (it: LegacyItem, reason: string) => { invalidSkipped++; invalid.push({ desc: it.desc ?? (it.type === "settle" ? "Acerto" : ""), date: it.date ?? "", amount: Number(it.amount), reason }); };
   let deletedSkipped = 0, invalidSkipped = 0, series = 0, settlements = 0, expenses = 0;
   const currencies = new Set<string>();
   const dates: string[] = [];
@@ -84,9 +87,11 @@ export function buildLegacyPlan(bk: LegacyBackup): LegacyPlan {
     for (const it of list) {
       const minor = cents(it.amount);
       const c = minor > 0 ? conv(minor, it.currency, base, it.rate) : null;
-      if (!c || !/^\d{4}-\d{2}-\d{2}$/.test(it.date ?? "")) { invalidSkipped++; return; }
+      if (minor <= 0) { bad(it, "valor"); return; }
+      if (!c) { bad(it, "cotação"); return; }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(it.date ?? "")) { bad(it, "data"); return; }
       if (!scaledFirst) scaledFirst = c.scaled;
-      if (c.scaled !== scaledFirst) { invalidSkipped++; return; }
+      if (c.scaled !== scaledFirst) { bad(it, "cotação diferente entre parcelas"); return; }
       rows.push({ amount_minor: minor, amount_base_minor: c.base, spent_on: it.date, weights: weightsOf(it, minor) });
     }
     currencies.add(first.currency);
@@ -102,14 +107,14 @@ export function buildLegacyPlan(bk: LegacyBackup): LegacyPlan {
 
   for (const l of bySeries.values()) {
     l.sort((a, b) => (a.series!.i - b.series!.i));
-    if (l.length > 60) { invalidSkipped += l.length; continue; }
+    if (l.length > 60) { l.forEach((x) => bad(x, "mais de 60 parcelas")); continue; }
     makeExpense(l);
   }
   for (const it of singles) {
     if (it.type === "settle") {
       const minor = cents(it.amount);
       const c = minor > 0 ? conv(minor, it.currency, base, it.rate) : null;
-      if (!c || !/^\d{4}-\d{2}-\d{2}$/.test(it.date ?? "")) { invalidSkipped++; continue; }
+      if (!c || !/^\d{4}-\d{2}-\d{2}$/.test(it.date ?? "")) { bad(it, "acerto inválido"); continue; }
       settlements++; currencies.add(it.currency); dates.push(it.date);
       events.push({ kind: "settle", at: it.createdAt ?? it.updatedAt ?? 0, from: it.paidBy, to: other(it.paidBy), currency: it.currency, rateScaled: c.scaled, amount_minor: minor, amount_base_minor: c.base, date: it.date });
     } else makeExpense([it]);
@@ -118,7 +123,7 @@ export function buildLegacyPlan(bk: LegacyBackup): LegacyPlan {
   dates.sort();
   return {
     base, names: { a: bk.config.names.a, b: bk.config.names.b },
-    categories: [...usedCats.values()], events,
+    categories: [...usedCats.values()], events, invalid,
     summary: { expenses, installmentSeries: series, settlements, deletedSkipped, invalidSkipped, currencies: [...currencies].sort(), firstDate: dates[0] ?? null, lastDate: dates[dates.length - 1] ?? null },
   };
 }

@@ -132,6 +132,12 @@ export default function ImportLegacy() {
           {sm.firstDate && <Text style={s.hint}>{`${t('importPeriod')}: ${formatDate(sm.firstDate)} → ${formatDate(sm.lastDate as string)}`}</Text>}
           <Text style={s.hint}>{`${t('importCurrencies')}: ${sm.currencies.join(', ') || plan.base}`}</Text>
         </View>
+        {plan.invalid.length > 0 && (
+          <View style={[s.card, { gap: 4 }]}>
+            <Text style={s.h2}>{t('importIgnored')}</Text>
+            {plan.invalid.slice(0, 12).map((x, i) => <Text key={i} style={s.hint}>{`${x.desc} · ${x.date} · ${x.amount} · ${x.reason}`}</Text>)}
+          </View>
+        )}
         <Text style={s.h2}>{t('importWho')}</Text>
         <View style={s.wrap}>
           <Pill label={plan.names.a} on={me === 'a'} onPress={() => setMe('a')} />
