@@ -5,13 +5,21 @@ import { Platform } from 'react-native';
 const KEY = Platform.OS === 'ios' ? process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY
   : Platform.OS === 'android' ? process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY : undefined;
 
-export const purchasesEnabled = !!KEY && Platform.OS !== 'web';
+// TEMPORÁRIO: a biblioteca react-native-purchases está FORA do app por enquanto (o pod dela ainda não resolvia no build do iOS).
+// Para religar: npm install react-native-purchases (versão que resolva no CocoaPods), trocar SDK_INSTALLED para true e
+// descomentar o require em sdk().
+const SDK_INSTALLED = false;
+
+export const purchasesEnabled = SDK_INSTALLED && !!KEY && Platform.OS !== 'web';
 
 export type Plan = { id: 'monthly' | 'annual'; priceString: string; price: number; pkg: unknown };
 
 // O módulo só é carregado quando as compras estão ligadas (evita qualquer efeito na web/sem chave).
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function sdk(): any { return require('react-native-purchases').default; }
+function sdk(): any {
+  // return require('react-native-purchases').default;
+  throw new Error('react-native-purchases não instalado');
+}
 
 let configuredFor: string | null = null;
 
